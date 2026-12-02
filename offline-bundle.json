@@ -7,11 +7,11 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "4ff00ef2f14bbca43673b6429bc7a52d953dc6d558fbb0702503ead24f123a2d",
+  "bundle_content_sha256": "8b70603a21c149392b510a45fd2e68a23aaeb93767382192bfb83c7f57bc2eff",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
   "entry_count": 22,
-  "total_bytes": 1794450,
+  "total_bytes": 1796860,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -62,22 +62,22 @@
     },
     {
       "path": "js/companion-install.js",
-      "sha256": "854b3fad3165dad154d5aef40b281b5b838a244365dddb9755ba7af8ef9eb6fa",
-      "bytes": 8632,
+      "sha256": "3741242e110e784c9dd1adc765d73064e35ff1f704f0beaa77b9706854dad75a",
+      "bytes": 9082,
       "role": "install-and-offline-control",
       "required": true
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "efe1d12bbdbca1bf55821f0a5a2d8882c0b0e52932713ff45f8069bb799bfd65",
-      "bytes": 48373,
+      "sha256": "40b12b91a70a2db876e09343acec217293d0917117174d2abfe96e82022afdf2",
+      "bytes": 48798,
       "role": "application-ui",
       "required": true
     },
     {
       "path": "js/companion.js",
-      "sha256": "595eb99688d70d000b7b9ebd7dfe957417b93fb18a51ae8bbf6ba359daa34e83",
-      "bytes": 27148,
+      "sha256": "4f8732441febbd3b1ca5cd8a7d0757af3c5684564679714525d272c651a8c846",
+      "bytes": 28683,
       "role": "application-controller",
       "required": true
     },
@@ -104,7 +104,7 @@
     },
     {
       "path": "icons/apple-touch-icon.png",
-      "sha256": "359ca3a6c8276521a89303045c0cbea803f06c6b2f4b9f76926b4ce8521e934b",
+      "sha256": "cc407f5e6b9cdf341344e6cd2130ee58a112947c9f2594c7f4abe2bb000e7145",
       "bytes": 97453,
       "role": "apple-touch-icon",
       "required": true
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "dc6573d46eb71f61d9dc210f75ef3b5250b2438277ee90086855f2f1338bf803",
+      "sha256": "258507d62ee55480e077ed0628493636ef4fbaa3c227155d47d2bf5225d30f33",
       "bytes": 914,
       "role": "release-metadata",
       "required": true

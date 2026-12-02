@@ -1,6 +1,6 @@
 import { clearPrivateFields, createCompanionStore } from './companion-state.js';
 import {
-  activateWaitingUpdate, checkForCompanionUpdate, installPromptAvailable, isIosBrowser, isStandalone, registerProductionServiceWorker,
+  activateWaitingUpdate, activeOfflineRelease, checkForCompanionUpdate, installPromptAvailable, isIosBrowser, isStandalone, registerProductionServiceWorker,
   copyPreparedMessage, repairOfflineCopy, requestInstall, sharePreparedMessage, sharePublicCompanion,
   storageEstimate, verifyOfflineResources, watchInstallPrompt
 } from './companion-install.js';
@@ -12,7 +12,7 @@ import {
 import {
   companionData, createMilestoneMessage, currentCompanionView, navigateHome, navigateTo, parseOperationalDateTimeInput, releaseMetadata,
   renderArtifactDocument, renderArtifacts, renderCompanionHome, renderEmergency, renderObjectiveContext, refreshElapsed,
-  renderQrCodeSvg, renderRoutes, renderSetupPanel, renderStaticIdentity, renderTimeline, scrollCurrentViewToTop, setRedDisplay, showToast
+  renderBuildStamp, renderQrCodeSvg, renderRoutes, renderSetupPanel, renderStaticIdentity, renderTimeline, scrollCurrentViewToTop, setRedDisplay, showToast
 } from './companion-ui.js';
 
 const store = createCompanionStore(companionData.objectives[0].id);
@@ -34,6 +34,18 @@ function historyDepth() {
   return Number(history.state?.mgcDepth) || 0;
 }
 
+// Depth of the history entry the page is showing; used to undo a Back/Forward that arrives while a dialog is open.
+let knownHistoryDepth = 0;
+let ignoreNextPopstate = false;
+
+function syncKnownHistoryDepth() {
+  knownHistoryDepth = historyDepth();
+}
+
+function openDialogOverlay() {
+  return document.querySelector('#companion-qr-overlay:not([hidden]), #companion-onboarding:not([hidden])');
+}
+
 function rememberCurrentEntry(view, scrollY) {
   try {
     history.replaceState({ ...(history.state || {}), mgcView: view, mgcScroll: scrollY }, '', globalThis.location.href);
@@ -47,6 +59,7 @@ function commitViewChange(before, beforeScroll) {
   try {
     history.pushState({ mgcView: after, mgcDepth: historyDepth() + 1 }, '', globalThis.location.pathname + globalThis.location.search);
   } catch {}
+  syncKnownHistoryDepth();
 }
 
 function restoreScroll(top) {
@@ -239,6 +252,7 @@ async function handleAction(action, button) {
     renderArtifactDocument(url);
     navigateTo('artifact');
     history.pushState({ artifact: url, mgcDepth: depth }, '', '#artifact=' + encodeURIComponent(url));
+    syncKnownHistoryDepth();
   }
   if (action === 'back-to-companion') {
     if (history.state?.artifact && historyDepth() > 0) {
@@ -633,11 +647,31 @@ if (initialHash.startsWith('#artifact=')) {
     history.replaceState({ mgcView: 'home', mgcDepth: historyDepth() }, '', globalThis.location.href);
   } catch {}
 }
+syncKnownHistoryDepth();
 
 globalThis.addEventListener('online', () => renderState());
 globalThis.addEventListener('offline', () => renderState());
 
 globalThis.addEventListener('popstate', (event) => {
+  if (ignoreNextPopstate) {
+    ignoreNextPopstate = false;
+    syncKnownHistoryDepth();
+    return;
+  }
+  const dialog = openDialogOverlay();
+  if (dialog) {
+    // Back (or the edge swipe) while a dialog is open closes the dialog and leaves the view underneath unchanged.
+    const delta = knownHistoryDepth - historyDepth();
+    if (dialog.id === 'companion-qr-overlay') closeQrModal();
+    else closeOnboarding('dismissed');
+    if (delta !== 0) {
+      ignoreNextPopstate = true;
+      history.go(delta);
+      globalThis.setTimeout(() => { ignoreNextPopstate = false; }, 1500);
+    }
+    return;
+  }
+  syncKnownHistoryDepth();
   const hash = globalThis.location.hash;
   if (hash.startsWith('#artifact=')) {
     const url = decodeURIComponent(hash.slice(10));
@@ -675,11 +709,22 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+let buildStampController = null;
+async function refreshBuildStamp() {
+  const controller = navigator.serviceWorker?.controller || null;
+  buildStampController = controller;
+  renderBuildStamp(controller ? await activeOfflineRelease() : null);
+}
+
 registerProductionServiceWorker(state => {
   workerState = state;
   renderState();
+  if ((navigator.serviceWorker?.controller || null) !== buildStampController) refreshBuildStamp();
 }).then(async registration => {
-  if (registration) await runOfflineCheck({ record: false });
+  if (registration) {
+    await runOfflineCheck({ record: false });
+    await refreshBuildStamp();
+  }
   else {
     offlineResult = { complete: false, attempted: true, error: 'Offline setup is unavailable.' };
     renderState();

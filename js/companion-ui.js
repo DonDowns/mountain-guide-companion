@@ -319,11 +319,20 @@ export function renderStaticIdentity() {
     element('span', { text: `Companion ${companionData.identity.companionVersion} · Trip Data v${companionData.identity.dataVersion}` }),
     element('span', { text: `Based on Mountain Guide ${companionData.identity.sourceRelease} · Verified ${formatDate(companionData.identity.verifiedAt)}` }),
     element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` }),
-    element('span', {
-      className: 'build-stamp',
-      text: `Version ${companionData.identity.companionVersion} · Build ${companionData.identity.manifestShort}-b${companionData.identity.offlineBundleVersion} · ${formatDate(companionData.identity.generatedAt)}`
-    })
+    element('span', { className: 'build-stamp', text: buildStampText(null) })
   );
+}
+
+// The build shown is the offline bundle content hash reported by the service worker that is
+// actually serving this page, so a stale cached copy can never show the new build's identity.
+function buildStampText(release) {
+  if (release) return `Version ${release.companionVersion} · Build ${release.bundleContentSha256.slice(0, 12)}`;
+  return `Version ${companionData.identity.companionVersion} · Build shown once the offline copy is active`;
+}
+
+export function renderBuildStamp(release) {
+  const stamp = document.querySelector('#provenance .build-stamp');
+  if (stamp) stamp.textContent = buildStampText(release);
 }
 
 export function renderArtifacts() {

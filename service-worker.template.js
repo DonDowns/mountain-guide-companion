@@ -300,8 +300,10 @@ self.addEventListener('message', event => {
   }
   if (event.data?.type === 'GET_OFFLINE_RELEASE') {
     event.waitUntil(sendResult(event, async () => ({
-      complete: true,
+      complete: Boolean(await activeCacheName()),
       bundleId: OFFLINE_RELEASE.bundleId,
+      companionVersion: OFFLINE_RELEASE.companionVersion,
+      bundleContentSha256: OFFLINE_RELEASE.bundleContentSha256,
       bundleManifestSha256: OFFLINE_RELEASE.bundleManifestSha256
     })));
   }

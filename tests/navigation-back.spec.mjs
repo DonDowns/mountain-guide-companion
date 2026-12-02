@@ -1,5 +1,5 @@
 import { expect, test as base } from '@playwright/test';
-import { companionData } from '../js/companion-data.js';
+import { readFileSync } from 'node:fs';
 
 const test = base.extend({
   consoleGate: [async ({ page, baseURL }, use) => {
@@ -119,16 +119,53 @@ test('reloading on a section opens Home and Back still stays inside the app hist
   await expect(page.locator('#companion-home')).toBeVisible();
 });
 
-test('footer build stamp comes from the generated release identity', async ({ page }) => {
+test('footer build stamp shows the build the active service worker is serving', async ({ page }) => {
   await ready(page);
-  const identity = companionData.identity;
-  const expected = `Version ${identity.companionVersion} · Build ${identity.manifestShort}-b${identity.offlineBundleVersion} · `;
+  const release = JSON.parse(readFileSync(new URL('../release.json', import.meta.url), 'utf8'));
+  const expected = `Version ${release.companion_version} · Build ${release.offline_bundle_content_sha256.slice(0, 12)}`;
   const stamp = page.locator('#provenance .build-stamp');
   await expect(stamp).toBeVisible();
-  await expect(stamp).toContainText(expected);
+  await expect(stamp).toHaveText(expected);
   const box = await stamp.boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('browser Back with the QR dialog open closes the dialog and keeps the view and history', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="timeline"]').click();
+  await page.locator('.primary-nav [data-nav="route"]').click();
+  await expect(page.locator('#route-view')).toBeVisible();
+  const opener = page.locator('[data-action="show-qr"]:visible').first();
+  await opener.click();
+  const overlay = page.locator('#companion-qr-overlay');
+  await expect(overlay).toBeVisible();
+  await page.goBack();
+  await expect(overlay).toBeHidden();
+  await expect(page.locator('#route-view')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => history.state?.mgcView)).toBe('route');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.dataset?.action || '')).toBe('show-qr');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+});
+
+test('browser Back with the onboarding dialog open closes it without changing the view', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="emergency"]').click();
+  await page.locator('.primary-nav [data-nav="help"]').click();
+  await expect(page.locator('#help-view')).toBeVisible();
+  const replay = page.locator('[data-action="replay-tutorial"]');
+  await replay.scrollIntoViewIfNeeded();
+  await replay.click();
+  await expect(page.locator('#companion-onboarding')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
+  await expect(page.locator('#help-view')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => history.state?.mgcView)).toBe('help');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page.locator('#emergency-view')).toBeVisible();
 });
 
 test('180 px Home Screen icon is linked and served locally', async ({ page, request }) => {

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeTouchIcon } from './build-touch-icon.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -56,6 +57,8 @@ async function main() {
     readFile(resolve(repoRoot, 'service-worker.template.js'), 'utf8')
   ]);
   assertIdentity(baseRelease, config);
+  // The Home Screen icon is derived from the launcher SVG; re-render it before hashing.
+  await writeTouchIcon(repoRoot);
 
   const coreDefinitions = resourceDefinitions.filter(([path]) => path !== 'release.json');
   const coreResources = await Promise.all(coreDefinitions.map(entryFor));

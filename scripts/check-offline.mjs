@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { touchIconIsCurrent } from './build-touch-icon.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -27,6 +28,7 @@ async function main() {
   ]);
   const worker = parseWorkerConstants(workerSource);
   const errors = [];
+  if (!(await touchIconIsCurrent(repoRoot))) errors.push('icons/apple-touch-icon.png does not match a fresh render of icons/companion-icon.svg');
   const requiredPaths = new Set([
     'index.html', 'css/companion.css', 'js/red-bootstrap.js', 'js/companion-data.js',
     'js/companion-state.js', 'js/companion-help.js', 'js/companion-install.js', 'js/companion-ui.js', 'js/companion.js',
