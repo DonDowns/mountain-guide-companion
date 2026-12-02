@@ -163,6 +163,21 @@ body:not(.companion-open) .app-skip-link,
   backdrop-filter: blur(16px);
 }
 
+.header-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-header .app-back {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-weight: 700;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1430,6 +1445,11 @@ textarea {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+  }
+
+  .header-lead {
+    justify-self: start;
+    max-width: 100%;
   }
 
   .brand {

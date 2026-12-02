@@ -2632,7 +2632,7 @@ test('resource count, byte-count, and checksum integrity checks remain enforced'
 test('PNG resource MIME, path, hash, and integrity policies enforce fail-closed verification', async t => {
   const { bundle, files } = await deploymentFiles();
   const pngResources = bundle.resources.filter(resource => resource.path.endsWith('.png'));
-  assert.equal(pngResources.length, 5);
+  assert.equal(pngResources.length, 6);
 
   await t.test('all approved Field Guide PNG resources with image/png are accepted', async () => {
     const fieldGuidePngs = ['generated/field-guide-p1.png', 'generated/field-guide-p2.png', 'generated/field-guide-p3.png'];

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "bundle_id": "ddmg-companion-0-6-0-candidate-13-data-3cda95d4e6b1-b1",
+  "bundle_id": "ddmg-companion-0-6-0-candidate-14-data-3cda95d4e6b1-b1",
   "cache_namespace": "ddmg-companion",
-  "companion_version": "0.6.0-candidate.13",
+  "companion_version": "0.6.0-candidate.14",
   "data_version": "1.0.0",
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "5d7dcc1fa2485932056d21e5343d3f72b877a19ad08f71bd148f2c3866da8a3c",
+  "bundle_content_sha256": "4ff00ef2f14bbca43673b6429bc7a52d953dc6d558fbb0702503ead24f123a2d",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
-  "entry_count": 21,
-  "total_bytes": 1693410,
+  "entry_count": 22,
+  "total_bytes": 1794450,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -20,15 +20,15 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "2f1cf199002c8f8130577133c572bdebca146796fb0a8429cbdf0b931ba24cf8",
-      "bytes": 18645,
+      "sha256": "2acf7eb5ad4ecb9eb0ee11453a6312f9094e16038b35366e4d37572c94128232",
+      "bytes": 18933,
       "role": "application-shell",
       "required": true
     },
     {
       "path": "css/companion.css",
-      "sha256": "ff14726d3aeb8864efcb9d986081b3630645efecfd550d4d80eaa725affeb808",
-      "bytes": 34464,
+      "sha256": "a00b2b2000deffd4caea42549ba4b62b436d24cb3bbae606acab237db6868768",
+      "bytes": 34742,
       "role": "application-style",
       "required": true
     },
@@ -41,7 +41,7 @@
     },
     {
       "path": "js/companion-data.js",
-      "sha256": "d93a43a2a76e8e2b7c41f94c25afba0edc5ff4200bc5d26f7d715b1eec33115e",
+      "sha256": "2865d22406808ec5835eb1b57e670ef2497ffa6b89aa231932bd5141157c4164",
       "bytes": 17179,
       "role": "canonical-runtime-data",
       "required": true
@@ -69,15 +69,15 @@
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "b4434e304823cea44a20f94d882e3d3d0bbccd77e6cd54d534afca0ca8a66e05",
-      "bytes": 47662,
+      "sha256": "efe1d12bbdbca1bf55821f0a5a2d8882c0b0e52932713ff45f8069bb799bfd65",
+      "bytes": 48373,
       "role": "application-ui",
       "required": true
     },
     {
       "path": "js/companion.js",
-      "sha256": "c0d97b5c9f74e86d1c9b02cc96020f6acb6fc1ae332918e9574e77faad1788fa",
-      "bytes": 24838,
+      "sha256": "595eb99688d70d000b7b9ebd7dfe957417b93fb18a51ae8bbf6ba359daa34e83",
+      "bytes": 27148,
       "role": "application-controller",
       "required": true
     },
@@ -100,6 +100,13 @@
       "sha256": "67ccb079c74c2a4f9fceb278e13d4720fc7e043a861a39989e3531623a21525f",
       "bytes": 475,
       "role": "maskable-application-icon",
+      "required": true
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "sha256": "359ca3a6c8276521a89303045c0cbea803f06c6b2f4b9f76926b4ce8521e934b",
+      "bytes": 97453,
+      "role": "apple-touch-icon",
       "required": true
     },
     {
@@ -160,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "3924b9ebc35efe11a49c2f00374ef8560597514055ca68e9c45c0f427ecc620c",
+      "sha256": "dc6573d46eb71f61d9dc210f75ef3b5250b2438277ee90086855f2f1338bf803",
       "bytes": 914,
       "role": "release-metadata",
       "required": true

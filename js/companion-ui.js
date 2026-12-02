@@ -318,7 +318,11 @@ export function renderStaticIdentity() {
     element('strong', { text: companionData.identity.releaseStatus === 'candidate' ? 'CANDIDATE · PHYSICAL PHONE TESTING REQUIRED' : 'DRAFT COMPANION' }),
     element('span', { text: `Companion ${companionData.identity.companionVersion} · Trip Data v${companionData.identity.dataVersion}` }),
     element('span', { text: `Based on Mountain Guide ${companionData.identity.sourceRelease} · Verified ${formatDate(companionData.identity.verifiedAt)}` }),
-    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` })
+    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` }),
+    element('span', {
+      className: 'build-stamp',
+      text: `Version ${companionData.identity.companionVersion} · Build ${companionData.identity.manifestShort}-b${companionData.identity.offlineBundleVersion} · ${formatDate(companionData.identity.generatedAt)}`
+    })
   );
 }
 
@@ -717,6 +721,16 @@ export function teardownArtifactDocument() {
   }
 }
 
+function syncAppBackControl(view) {
+  const back = document.querySelector('[data-action="app-back"]');
+  if (back) back.hidden = view === 'home' || view === 'artifact';
+}
+
+export function currentCompanionView() {
+  if (!document.body.classList.contains('companion-open')) return 'home';
+  return document.querySelector('[data-view]:not([hidden])')?.dataset.view || 'home';
+}
+
 export function navigateTo(view) {
   if (view === 'home') {
     navigateHome();
@@ -743,6 +757,7 @@ export function navigateTo(view) {
   for (const brand of document.querySelectorAll('.brand')) {
     brand.removeAttribute('aria-current');
   }
+  syncAppBackControl(view);
   const target = document.querySelector(`[data-view="${view}"]`);
   globalThis.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   target?.focus?.({ preventScroll: true });
@@ -765,6 +780,7 @@ export function navigateHome({ focus = true } = {}) {
       button.removeAttribute('aria-current');
     }
   }
+  syncAppBackControl('home');
   const home = document.querySelector('#companion-home');
   if (home) {
     home.hidden = false;

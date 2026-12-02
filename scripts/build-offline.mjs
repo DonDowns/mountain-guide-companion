@@ -19,6 +19,7 @@ const resourceDefinitions = [
   ['manifest.webmanifest', 'web-app-manifest'],
   ['icons/companion-icon.svg', 'application-icon'],
   ['icons/companion-maskable.svg', 'maskable-application-icon'],
+  ['icons/apple-touch-icon.png', 'apple-touch-icon'],
   ['data/trip-manifest.json', 'canonical-manifest'],
   ['generated/field-guide.pdf', 'field-guide-pdf'],
   ['generated/field-guide-p1.png', 'field-guide-page-image'],

@@ -10,7 +10,7 @@ import {
   renderCompanionSupportStatus
 } from './companion-help.js';
 import {
-  companionData, createMilestoneMessage, navigateHome, navigateTo, parseOperationalDateTimeInput, releaseMetadata,
+  companionData, createMilestoneMessage, currentCompanionView, navigateHome, navigateTo, parseOperationalDateTimeInput, releaseMetadata,
   renderArtifactDocument, renderArtifacts, renderCompanionHome, renderEmergency, renderObjectiveContext, refreshElapsed,
   renderQrCodeSvg, renderRoutes, renderSetupPanel, renderStaticIdentity, renderTimeline, scrollCurrentViewToTop, setRedDisplay, showToast
 } from './companion-ui.js';
@@ -27,6 +27,44 @@ let workerState = { supported: 'serviceWorker' in navigator, controlled: Boolean
 let setupPanelRequested = false;
 let onboardingStep = 0;
 let onboardingReturnFocus = null;
+
+try { history.scrollRestoration = 'manual'; } catch {}
+
+function historyDepth() {
+  return Number(history.state?.mgcDepth) || 0;
+}
+
+function rememberCurrentEntry(view, scrollY) {
+  try {
+    history.replaceState({ ...(history.state || {}), mgcView: view, mgcScroll: scrollY }, '', globalThis.location.href);
+  } catch {}
+}
+
+function commitViewChange(before, beforeScroll) {
+  const after = currentCompanionView();
+  if (after === before || after === 'artifact' || before === 'artifact') return;
+  rememberCurrentEntry(before, beforeScroll);
+  try {
+    history.pushState({ mgcView: after, mgcDepth: historyDepth() + 1 }, '', globalThis.location.pathname + globalThis.location.search);
+  } catch {}
+}
+
+function restoreScroll(top) {
+  const apply = () => globalThis.scrollTo({ top, left: 0, behavior: 'instant' });
+  apply();
+  globalThis.requestAnimationFrame(() => {
+    apply();
+    globalThis.requestAnimationFrame(apply);
+  });
+}
+
+function resetTransientHomeState() {
+  editObjectiveId = '';
+  startObjectiveId = '';
+  objectiveSelectorOpen = false;
+  pendingObjectiveId = '';
+  editMilestoneKey = '';
+}
 
 function setupOptions(state = store.getState()) {
   return {
@@ -183,20 +221,30 @@ async function handleAction(action, button) {
     document.querySelector('#app-main').focus({ preventScroll: true });
   }
   if (action === 'home') {
-    editObjectiveId = '';
-    startObjectiveId = '';
-    objectiveSelectorOpen = false;
-    pendingObjectiveId = '';
-    editMilestoneKey = '';
+    resetTransientHomeState();
     navigateHome();
+  }
+  if (action === 'app-back') {
+    if (historyDepth() > 0) {
+      history.back();
+    } else {
+      resetTransientHomeState();
+      navigateHome();
+    }
   }
   if (action === 'open-artifact') {
     const url = button.dataset.url || '';
+    rememberCurrentEntry(currentCompanionView(), globalThis.scrollY);
+    const depth = historyDepth() + 1;
     renderArtifactDocument(url);
     navigateTo('artifact');
-    history.pushState({ artifact: url }, '', '#artifact=' + encodeURIComponent(url));
+    history.pushState({ artifact: url, mgcDepth: depth }, '', '#artifact=' + encodeURIComponent(url));
   }
   if (action === 'back-to-companion') {
+    if (history.state?.artifact && historyDepth() > 0) {
+      history.back();
+      return;
+    }
     navigateHome({ focus: false });
     const overview = document.querySelector('.artifact-overview') || document.querySelector('#artifact-cards');
     overview?.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -433,17 +481,21 @@ async function handleAction(action, button) {
 
 function bindEvents() {
   document.addEventListener('click', event => {
+    const viewBefore = currentCompanionView();
+    const scrollBefore = globalThis.scrollY;
     const nav = event.target.closest('[data-nav]');
     if (nav) {
       document.body.classList.add('companion-open');
       document.body.getBoundingClientRect();
       navigateTo(nav.dataset.nav);
+      commitViewChange(viewBefore, scrollBefore);
       return;
     }
     const button = event.target.closest('[data-action]');
     if (button) {
       event.preventDefault();
       handleAction(button.dataset.action, button);
+      commitViewChange(viewBefore, scrollBefore);
     }
   });
 
@@ -575,6 +627,11 @@ if (initialHash.startsWith('#artifact=')) {
   const url = decodeURIComponent(initialHash.slice(10));
   renderArtifactDocument(url);
   navigateTo('artifact');
+} else if (history.state?.mgcView && history.state.mgcView !== 'home') {
+  // A reload always opens Home; keep this entry's history depth but record the view actually shown.
+  try {
+    history.replaceState({ mgcView: 'home', mgcDepth: historyDepth() }, '', globalThis.location.href);
+  } catch {}
 }
 
 globalThis.addEventListener('online', () => renderState());
@@ -586,10 +643,24 @@ globalThis.addEventListener('popstate', (event) => {
     const url = decodeURIComponent(hash.slice(10));
     renderArtifactDocument(url);
     navigateTo('artifact');
-  } else if (document.querySelector('#artifact-view:not([hidden])')) {
+    return;
+  }
+  const state = event.state || {};
+  const leavingArtifact = Boolean(document.querySelector('#artifact-view:not([hidden])'));
+  const view = state.mgcView && state.mgcView !== 'artifact' ? state.mgcView : 'home';
+  if (view === 'home') {
+    resetTransientHomeState();
     navigateHome({ focus: false });
+  } else {
+    navigateTo(view);
+  }
+  if (typeof state.mgcScroll === 'number') {
+    restoreScroll(state.mgcScroll);
+  } else if (leavingArtifact) {
     const overview = document.querySelector('.artifact-overview') || document.querySelector('#artifact-cards');
     overview?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  } else if (view === 'home') {
+    restoreScroll(0);
   }
 });
 

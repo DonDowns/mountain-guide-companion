@@ -9,6 +9,7 @@
   <script src="./js/red-bootstrap.js"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/companion-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
   <link rel="stylesheet" href="./css/companion.css">
 </head>
 <body>
@@ -16,10 +17,13 @@
   <a class="skip-link app-skip-link" href="#app-main">Skip to operational Companion</a>
 
   <header class="app-header">
-    <a class="brand" href="#companion-home" data-action="home" aria-label="Go to Companion Home">
-      <img src="./icons/companion-icon.svg" alt="" width="38" height="38">
-      <span><strong>Mountain Guide Companion</strong><small id="release-badge">Test version</small></span>
-    </a>
+    <div class="header-lead">
+      <button class="quiet-button app-back" type="button" data-action="app-back" aria-label="Back to the previous Companion view" hidden>‹ Back</button>
+      <a class="brand" href="#companion-home" data-action="home" aria-label="Go to Companion Home">
+        <img src="./icons/companion-icon.svg" alt="" width="38" height="38">
+        <span><strong>Mountain Guide Companion</strong><small id="release-badge">Test version</small></span>
+      </a>
+    </div>
     <div class="header-actions">
       <button class="quiet-button" type="button" data-action="toggle-red" aria-pressed="false">Red Mode · Off</button>
       <button class="quiet-button" type="button" data-action="share-companion">Share Companion</button>
