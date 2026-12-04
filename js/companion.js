@@ -19,8 +19,9 @@ const store = createCompanionStore(companionData.objectives[0].id);
 let editObjectiveId = '';
 let startObjectiveId = '';
 let objectiveSelectorOpen = false;
+// Where the objective selector was opened. When that is not Timeline, the selector is shown over Timeline
+// as a temporary overlay that does not get its own history entry, so Cancel leaves history untouched.
 let objectiveSelectorOrigin = null;
-let objectiveSelectorReturnPending = false;
 let pendingObjectiveId = '';
 let editMilestoneKey = '';
 let offlineResult = { checking: true, complete: false, attempted: false };
@@ -81,6 +82,28 @@ function dismissObjectiveSelector() {
 
 function focusObjectiveTrigger() {
   document.querySelector('[data-action="change-objective"]')?.focus({ preventScroll: true });
+}
+
+function objectiveSelectorOverlayOrigin() {
+  const origin = objectiveSelectorOrigin;
+  return objectiveSelectorOpen && origin && origin.view !== 'timeline' ? origin : null;
+}
+
+// Closes the selector overlay and shows the section it was opened from, without touching history.
+function returnToObjectiveSelectorOrigin(origin) {
+  dismissObjectiveSelector();
+  renderState();
+  navigateTo(origin.view);
+  focusObjectiveTrigger();
+  restoreScroll(origin.scroll);
+}
+
+// Turns the overlay into a real Timeline entry (origin entry kept, Timeline pushed) before Timeline-only actions.
+function materializeObjectiveSelectorEntry() {
+  const origin = objectiveSelectorOverlayOrigin();
+  if (!origin) return;
+  commitViewChange(origin.view, origin.scroll);
+  objectiveSelectorOrigin = { view: 'timeline', scroll: globalThis.scrollY };
 }
 
 function resetTransientHomeState() {
@@ -249,6 +272,12 @@ async function handleAction(action, button) {
     navigateHome();
   }
   if (action === 'app-back') {
+    const overlayOrigin = objectiveSelectorOverlayOrigin();
+    if (overlayOrigin) {
+      // In-app Back over the selector overlay behaves like Cancel: back to the source section, no history step.
+      returnToObjectiveSelectorOrigin(overlayOrigin);
+      return;
+    }
     if (historyDepth() > 0) {
       history.back();
     } else {
@@ -420,7 +449,7 @@ async function handleAction(action, button) {
   }
   if (action === 'change-objective') {
     if (!objectiveSelectorOpen) {
-      objectiveSelectorOrigin = { view: currentCompanionView(), depth: historyDepth(), scroll: globalThis.scrollY };
+      objectiveSelectorOrigin = { view: currentCompanionView(), scroll: globalThis.scrollY };
     }
     if (currentCompanionView() !== 'timeline') navigateTo('timeline');
     objectiveSelectorOpen = true;
@@ -443,17 +472,12 @@ async function handleAction(action, button) {
   }
   if (action === 'cancel-objective') {
     const origin = objectiveSelectorOrigin;
+    if (objectiveSelectorOverlayOrigin()) {
+      returnToObjectiveSelectorOrigin(origin);
+      return;
+    }
     dismissObjectiveSelector();
     renderState();
-    if (origin && origin.view !== 'timeline') {
-      if (history.state?.mgcView === 'timeline' && historyDepth() === origin.depth + 1) {
-        objectiveSelectorReturnPending = true;
-        history.back();
-        return;
-      }
-      // If history could not record the temporary Timeline entry, restore the source directly.
-      navigateTo(origin.view);
-    }
     focusObjectiveTrigger();
     if (origin) restoreScroll(origin.scroll);
   }
@@ -518,9 +542,25 @@ async function handleAction(action, button) {
 
 function bindEvents() {
   document.addEventListener('click', event => {
-    const viewBefore = currentCompanionView();
-    const scrollBefore = globalThis.scrollY;
     const nav = event.target.closest('[data-nav]');
+    const button = nav ? null : event.target.closest('[data-action]');
+    const overlayOrigin = objectiveSelectorOverlayOrigin();
+    if (overlayOrigin) {
+      const action = button?.dataset.action;
+      if (nav && nav.dataset.nav !== 'timeline') {
+        // Leaving the overlay for another section: navigate from the source section's entry.
+        dismissObjectiveSelector();
+        renderState();
+        navigateTo(overlayOrigin.view);
+        globalThis.scrollTo({ top: overlayOrigin.scroll, left: 0, behavior: 'instant' });
+      } else if (nav || (button && !['change-objective', 'cancel-objective', 'app-back'].includes(action))) {
+        materializeObjectiveSelectorEntry();
+      }
+    }
+    // While the selector overlay is open, the current history entry still represents its source section.
+    const entryOrigin = objectiveSelectorOverlayOrigin();
+    const viewBefore = entryOrigin ? entryOrigin.view : currentCompanionView();
+    const scrollBefore = entryOrigin ? entryOrigin.scroll : globalThis.scrollY;
     if (nav) {
       if (objectiveSelectorOpen && nav.dataset.nav !== 'timeline') {
         dismissObjectiveSelector();
@@ -532,12 +572,11 @@ function bindEvents() {
       commitViewChange(viewBefore, scrollBefore);
       return;
     }
-    const button = event.target.closest('[data-action]');
     if (button) {
       event.preventDefault();
       handleAction(button.dataset.action, button);
-      // Cancel collapses the temporary entry; don't create a replacement forward entry.
-      if (button.dataset.action !== 'cancel-objective') commitViewChange(viewBefore, scrollBefore);
+      // The selector overlay shares its source section's history entry; opening or cancelling it adds no entry.
+      if (!objectiveSelectorOverlayOrigin()) commitViewChange(viewBefore, scrollBefore);
     }
   });
 
@@ -699,6 +738,18 @@ globalThis.addEventListener('popstate', (event) => {
     }
     return;
   }
+  const overlayOrigin = objectiveSelectorOverlayOrigin();
+  if (overlayOrigin) {
+    // Back (or Forward) over the selector overlay closes it and returns to the section it was opened from.
+    const delta = knownHistoryDepth - historyDepth();
+    returnToObjectiveSelectorOrigin(overlayOrigin);
+    if (delta !== 0) {
+      ignoreNextPopstate = true;
+      history.go(delta);
+      globalThis.setTimeout(() => { ignoreNextPopstate = false; }, 1500);
+    }
+    return;
+  }
   syncKnownHistoryDepth();
   const hash = globalThis.location.hash;
   if (hash.startsWith('#artifact=')) {
@@ -708,8 +759,7 @@ globalThis.addEventListener('popstate', (event) => {
     return;
   }
   const state = event.state || {};
-  const returnToObjectiveTrigger = objectiveSelectorReturnPending || objectiveSelectorOpen;
-  objectiveSelectorReturnPending = false;
+  const returnToObjectiveTrigger = objectiveSelectorOpen;
   if (objectiveSelectorOpen) {
     dismissObjectiveSelector();
     renderState();

@@ -178,6 +178,7 @@ for (const view of ['timeline', 'route', 'emergency', 'help']) {
     const snapshot = await page.evaluate(() => ({
       view: history.state.mgcView,
       depth: history.state.mgcDepth,
+      length: history.length,
       scrollY,
       stored: localStorage.getItem('mgc-companion-local-state')
     }));
@@ -191,14 +192,81 @@ for (const view of ['timeline', 'route', 'emergency', 'help']) {
     await expect.poll(() => page.evaluate(() => ({
       view: history.state.mgcView,
       depth: history.state.mgcDepth,
+      length: history.length,
       scrollY,
       stored: localStorage.getItem('mgc-companion-local-state')
     }))).toEqual(snapshot);
     if (view !== 'timeline') {
+      // No temporary entry is left in forward history: Forward stays on the source section.
+      await page.goForward();
+      await page.waitForTimeout(300);
+      await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+      await expect(page.locator('#objective-selector')).toBeHidden();
       await page.locator('[data-action="app-back"]').click();
       await expect(page.locator('#timeline-view')).toBeVisible();
       await expect(page.locator('#objective-selector')).toBeHidden();
     }
+  });
+}
+
+for (const view of ['route', 'emergency', 'help']) {
+  test(`objective selector opened from ${view}: browser Back, in-app Back and Save keep history coherent`, async ({ page }) => {
+    await page.goto('/');
+    await openCompanion(page);
+    await page.locator(`.primary-nav [data-nav="${view}"]`).click();
+    const change = page.getByRole('button', { name: /Change objective/ });
+    await change.scrollIntoViewIfNeeded();
+    const read = () => page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      length: history.length,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }));
+    const snapshot = await read();
+
+    // Browser Back / edge swipe over the selector returns to the source section, nothing saved, no history change.
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(read).toEqual(snapshot);
+
+    // In-app Back over the selector behaves like Cancel.
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.locator('[data-action="app-back"]').click();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(read).toEqual(snapshot);
+
+    // Leaving the selector through the section bar navigates from the source section; Back returns to it.
+    const other = view === 'help' ? 'emergency' : 'help';
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.locator(`.primary-nav [data-nav="${other}"]`).click();
+    await expect(page.locator(`[data-view="${other}"]`)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual([other, snapshot.depth + 1]);
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual([view, snapshot.depth]);
+
+    // Save shows Timeline as a real step; Back returns to the source section at its scroll position.
+    await change.click();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.locator('#objective-selector').getByRole('button', { name: 'Use objective', exact: true }).click();
+    await expect(page.locator('#timeline-view')).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual(['timeline', snapshot.depth + 1]);
+    expect(JSON.parse(await page.evaluate(() => localStorage.getItem('mgc-companion-local-state'))).selectedObjectiveId).toBe(companionData.objectives[1].id);
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth, scrollY])).toEqual([view, snapshot.depth, snapshot.scrollY]);
   });
 }
 
