@@ -19,6 +19,8 @@ const store = createCompanionStore(companionData.objectives[0].id);
 let editObjectiveId = '';
 let startObjectiveId = '';
 let objectiveSelectorOpen = false;
+let objectiveSelectorOrigin = null;
+let objectiveSelectorReturnPending = false;
 let pendingObjectiveId = '';
 let editMilestoneKey = '';
 let offlineResult = { checking: true, complete: false, attempted: false };
@@ -71,11 +73,20 @@ function restoreScroll(top) {
   });
 }
 
+function dismissObjectiveSelector() {
+  objectiveSelectorOpen = false;
+  pendingObjectiveId = '';
+  objectiveSelectorOrigin = null;
+}
+
+function focusObjectiveTrigger() {
+  document.querySelector('[data-action="change-objective"]')?.focus({ preventScroll: true });
+}
+
 function resetTransientHomeState() {
   editObjectiveId = '';
   startObjectiveId = '';
-  objectiveSelectorOpen = false;
-  pendingObjectiveId = '';
+  dismissObjectiveSelector();
   editMilestoneKey = '';
 }
 
@@ -408,7 +419,10 @@ async function handleAction(action, button) {
     });
   }
   if (action === 'change-objective') {
-    navigateTo('timeline');
+    if (!objectiveSelectorOpen) {
+      objectiveSelectorOrigin = { view: currentCompanionView(), depth: historyDepth(), scroll: globalThis.scrollY };
+    }
+    if (currentCompanionView() !== 'timeline') navigateTo('timeline');
     objectiveSelectorOpen = true;
     pendingObjectiveId = store.getState().selectedObjectiveId;
     editObjectiveId = '';
@@ -421,18 +435,27 @@ async function handleAction(action, button) {
     const targetId = checkedRadio ? checkedRadio.value : pendingObjectiveId;
     const objective = companionData.objectives.find(item => item.id === targetId);
     if (!objective) return;
-    objectiveSelectorOpen = false;
-    pendingObjectiveId = '';
+    dismissObjectiveSelector();
     editObjectiveId = '';
     startObjectiveId = '';
     store.update(state => { state.selectedObjectiveId = objective.id; });
     showToast(`Current objective: ${objective.name}. Saved state was preserved.`);
   }
   if (action === 'cancel-objective') {
-    objectiveSelectorOpen = false;
-    pendingObjectiveId = '';
+    const origin = objectiveSelectorOrigin;
+    dismissObjectiveSelector();
     renderState();
-    document.querySelector('[data-action="change-objective"]')?.focus();
+    if (origin && origin.view !== 'timeline') {
+      if (history.state?.mgcView === 'timeline' && historyDepth() === origin.depth + 1) {
+        objectiveSelectorReturnPending = true;
+        history.back();
+        return;
+      }
+      // If history could not record the temporary Timeline entry, restore the source directly.
+      navigateTo(origin.view);
+    }
+    focusObjectiveTrigger();
+    if (origin) restoreScroll(origin.scroll);
   }
   if (action === 'mark-milestone') {
     const markedAt = new Date().toISOString();
@@ -499,6 +522,10 @@ function bindEvents() {
     const scrollBefore = globalThis.scrollY;
     const nav = event.target.closest('[data-nav]');
     if (nav) {
+      if (objectiveSelectorOpen && nav.dataset.nav !== 'timeline') {
+        dismissObjectiveSelector();
+        renderState();
+      }
       document.body.classList.add('companion-open');
       document.body.getBoundingClientRect();
       navigateTo(nav.dataset.nav);
@@ -509,7 +536,8 @@ function bindEvents() {
     if (button) {
       event.preventDefault();
       handleAction(button.dataset.action, button);
-      commitViewChange(viewBefore, scrollBefore);
+      // Cancel collapses the temporary entry; don't create a replacement forward entry.
+      if (button.dataset.action !== 'cancel-objective') commitViewChange(viewBefore, scrollBefore);
     }
   });
 
@@ -680,6 +708,12 @@ globalThis.addEventListener('popstate', (event) => {
     return;
   }
   const state = event.state || {};
+  const returnToObjectiveTrigger = objectiveSelectorReturnPending || objectiveSelectorOpen;
+  objectiveSelectorReturnPending = false;
+  if (objectiveSelectorOpen) {
+    dismissObjectiveSelector();
+    renderState();
+  }
   const leavingArtifact = Boolean(document.querySelector('#artifact-view:not([hidden])'));
   const view = state.mgcView && state.mgcView !== 'artifact' ? state.mgcView : 'home';
   if (view === 'home') {
@@ -688,6 +722,7 @@ globalThis.addEventListener('popstate', (event) => {
   } else {
     navigateTo(view);
   }
+  if (returnToObjectiveTrigger && view !== 'home') focusObjectiveTrigger();
   if (typeof state.mgcScroll === 'number') {
     restoreScroll(state.mgcScroll);
   } else if (leavingArtifact) {

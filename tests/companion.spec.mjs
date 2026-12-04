@@ -46,7 +46,7 @@ test('loads canonical identity and friend first-open setup', async ({ page }, te
   await page.goto('/');
   await expect(page.getByText('MOUNTAIN GUIDE COMPANION', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Prepare This Phone', level: 1 })).toBeVisible();
-  await expect(page.getByText('Test version · 0.6.0-candidate.14', { exact: true })).toBeVisible();
+  await expect(page.getByText('Test version · 0.6.0-candidate.15', { exact: true })).toBeVisible();
   await expect(page.getByText(/PHYSICAL PHONE TESTING REQUIRED/)).toBeVisible();
   expect(releaseMetadata.release_status).toBe('candidate');
   await expect(page.locator('#trip-name')).toHaveText(companionData.trip.name);
@@ -167,6 +167,40 @@ test('makes Companion Home returnable and Start Objective cancellable without st
   await expect(page.locator('html')).toHaveAttribute('data-display', 'red');
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('mgc-companion-local-state')))).actualStarts[objective.id]).toBe(recorded);
 });
+
+for (const view of ['timeline', 'route', 'emergency', 'help']) {
+  test(`objective Cancel returns to ${view} without saving or adding Back steps`, async ({ page }) => {
+    await page.goto('/');
+    await openCompanion(page);
+    if (view !== 'timeline') await page.locator(`.primary-nav [data-nav="${view}"]`).click();
+    const change = page.getByRole('button', { name: /Change objective/ });
+    await change.scrollIntoViewIfNeeded();
+    const snapshot = await page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }));
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.locator('#objective-selector').getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(() => page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }))).toEqual(snapshot);
+    if (view !== 'timeline') {
+      await page.locator('[data-action="app-back"]').click();
+      await expect(page.locator('#timeline-view')).toBeVisible();
+      await expect(page.locator('#objective-selector')).toBeHidden();
+    }
+  });
+}
 
 test('protects existing actual starts with edit Cancel and replace/reset confirmation', async ({ page }) => {
   await page.goto('/');
@@ -662,7 +696,7 @@ test('candidate.12: Phone Setup completion hierarchy and Airplane Mode discovera
       setup: {
         onboarding: { version: 'companion-onboarding-candidate-8-v1', status: 'completed', recordedAt: '2026-08-11T00:00:00.000Z' },
         offlineVerifiedAt: '2026-08-11T01:00:00.000Z',
-        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-14-data-3cda95d4e6b1-b1',
+        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1',
         airplaneModeTestCompletedAt: '2026-08-11T02:00:00.000Z'
       }
     }));
