@@ -168,6 +168,162 @@ test('browser Back with the onboarding dialog open closes it without changing th
   await expect(page.locator('#emergency-view')).toBeVisible();
 });
 
+async function reachableScroll(page, wanted) {
+  const max = await page.evaluate(() => document.documentElement.scrollHeight - globalThis.innerHeight);
+  return Math.min(wanted, Math.max(0, Math.floor(max)));
+}
+
+async function savedScroll(page) {
+  return page.evaluate(() => Math.round(history.state?.mgcScroll ?? -1));
+}
+
+test('browser Back and Forward return each view at its latest scroll position', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="timeline"]').click();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  await page.locator('.primary-nav [data-nav="route"]').click();
+  await expect(page.locator('#route-view')).toBeVisible();
+  const routeTarget = await reachableScroll(page, 300);
+  expect(routeTarget).toBeGreaterThan(0);
+  await scrollTo(page, routeTarget);
+  await expect.poll(() => savedScroll(page)).toBe(routeTarget);
+
+  await page.goBack();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  // Let the restored scroll position settle (it is re-applied over two animation frames) before scrolling again.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
+  const timelineTarget = await reachableScroll(page, 250);
+  expect(timelineTarget).toBeGreaterThan(0);
+  await scrollTo(page, timelineTarget);
+  await expect.poll(() => savedScroll(page)).toBe(timelineTarget);
+
+  await page.goForward();
+  await expect(page.locator('#route-view')).toBeVisible();
+  await expect.poll(() => scrollY(page)).toBe(routeTarget);
+
+  await page.goBack();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  await expect.poll(() => scrollY(page)).toBe(timelineTarget);
+});
+
+test('browser Back with the QR dialog open on the first app entry closes it and stays in the app', async ({ page }) => {
+  await page.goto('/manifest.webmanifest');
+  await ready(page);
+  const opener = page.locator('[data-action="show-qr"]:visible').first();
+  await opener.click();
+  const overlay = page.locator('#companion-qr-overlay');
+  await expect(overlay).toBeVisible();
+  await page.goBack();
+  await expect(overlay).toBeHidden();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.activeElement?.dataset?.action || '')).toBe('show-qr');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/manifest.webmanifest');
+});
+
+test('first visit opens no dialog by itself; browser Back from the tour started on the card stays in the app', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('mgc-companion-local-state'));
+  await page.goto('/manifest.webmanifest');
+  await page.goto('/');
+  const card = page.locator('#companion-tour-card');
+  const onboarding = page.locator('#companion-onboarding');
+  await expect(card).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(onboarding).toBeHidden();
+  expect(await page.evaluate(() => Boolean(history.state?.mgcDialog))).toBe(false);
+  await page.getByRole('button', { name: 'Take the Tour' }).click();
+  await expect(onboarding).toBeVisible();
+  await page.goBack();
+  await expect(onboarding).toBeHidden();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(card).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mgc-companion-local-state')).setup.onboarding.status)).toBe('dismissed');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/manifest.webmanifest');
+});
+
+test('closing a dialog with its own button leaves no extra Back step', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="timeline"]').click();
+  await page.locator('.primary-nav [data-nav="route"]').click();
+  await expect(page.locator('#route-view')).toBeVisible();
+  await page.locator('[data-action="show-qr"]:visible').first().click();
+  const overlay = page.locator('#companion-qr-overlay');
+  await expect(overlay).toBeVisible();
+  await overlay.getByRole('button', { name: 'Done' }).click();
+  await expect(overlay).toBeHidden();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.mgcDialog))).toBe(false);
+  await expect.poll(() => page.evaluate(() => history.state?.mgcView)).toBe('route');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+});
+
+test('a quick Back right after scrolling still returns Forward to the latest position', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="timeline"]').click();
+  await page.locator('.primary-nav [data-nav="route"]').click();
+  await expect(page.locator('#route-view')).toBeVisible();
+  const routeTarget = await reachableScroll(page, 320);
+  expect(routeTarget).toBeGreaterThan(0);
+  // Scroll, then press Back two frames later: the scroll event has fired, but the 150 ms debounced write to the
+  // history entry has not, so only the in-memory per-entry position can carry the latest scroll.
+  const savedAtBack = await page.evaluate(y => new Promise(resolve => {
+    globalThis.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const saved = history.state?.mgcScroll;
+      history.back();
+      resolve(saved ?? null);
+    }));
+  }), routeTarget);
+  expect(savedAtBack).not.toBe(routeTarget);
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#route-view')).toBeVisible();
+  await expect.poll(() => scrollY(page)).toBe(routeTarget);
+});
+
+test('reloading with a dialog open drops the dialog and leaves no extra Back step', async ({ page }) => {
+  await ready(page);
+  await page.locator('.primary-nav [data-nav="timeline"]').click();
+  await page.locator('.primary-nav [data-nav="route"]').click();
+  await expect(page.locator('#route-view')).toBeVisible();
+  await page.locator('[data-action="show-qr"]:visible').first().click();
+  await expect(page.locator('#companion-qr-overlay')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(page.locator('#companion-qr-overlay')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.mgcDialog))).toBe(false);
+  await expect.poll(() => page.evaluate(() => history.state?.mgcView)).toBe('home');
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+});
+
+test('reloading a document with a dialog open keeps the document and its Back', async ({ page }) => {
+  await ready(page);
+  const open = page.locator('[data-action="open-artifact"]').first();
+  await open.scrollIntoViewIfNeeded();
+  await open.click();
+  await expect(page.locator('#artifact-view')).toBeVisible();
+  const artifactHash = new URL(page.url()).hash;
+  // Simulate a dialog entry over the document (as left behind by a dialog open at reload time).
+  await page.evaluate(() => history.pushState({ ...history.state, mgcDialog: 'qr', mgcDepth: (history.state?.mgcDepth || 0) + 1, mgcKey: 'dialog-test' }, '', location.href));
+  await page.reload();
+  await expect(page.locator('#artifact-view')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.mgcDialog))).toBe(false);
+  expect(new URL(page.url()).hash).toBe(artifactHash);
+  await page.waitForTimeout(200);
+  await page.locator('[data-action="back-to-companion"]').click();
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(page.locator('#artifact-view')).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('');
+});
+
 test('180 px Home Screen icon is linked and served locally', async ({ page, request }) => {
   await ready(page);
   const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');

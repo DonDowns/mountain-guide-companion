@@ -559,7 +559,7 @@ test('migrates earlier local state to schema version 4 without inventing a miles
     }));
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Dismiss tour' }).click();
   await openCompanion(page);
   await expect(page.locator('#current-objective-context')).toContainText('Mount Lindsey');
   await expect(page.locator('article[data-milestone="0"]')).toContainText('Marked locally; time was not recorded by the earlier version.');

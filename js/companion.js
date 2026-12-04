@@ -40,6 +40,23 @@ function historyDepth() {
 // Depth of the history entry the page is showing; used to undo a Back/Forward that arrives while a dialog is open.
 let knownHistoryDepth = 0;
 let ignoreNextPopstate = false;
+// History depth beneath an open dialog's own history entry (null when no dialog entry exists).
+let dialogBaseDepth = null;
+let scrollSaveTimer = 0;
+// Latest scroll position of each history entry seen in this page session, keyed by the entry's mgcKey. It is
+// written synchronously on scroll, so a Back pressed before the debounced history write still keeps the position.
+const scrollByEntry = new Map();
+let activeEntryKey = null;
+let entryKeyCounter = 0;
+// Set when the page loads on a dialog's history entry; that entry is collapsed with one history.back().
+let reloadCollapsePending = false;
+// First visit of this tutorial version: a dismissible tour card on Home (never an automatic pop-up).
+let tourCardActive = false;
+
+function newEntryKey() {
+  entryKeyCounter += 1;
+  return Date.now().toString(36) + '-' + entryKeyCounter;
+}
 
 function syncKnownHistoryDepth() {
   knownHistoryDepth = historyDepth();
@@ -55,12 +72,66 @@ function rememberCurrentEntry(view, scrollY) {
   } catch {}
 }
 
+// Keep the active entry's scroll position current so browser Back/Forward traversal restores the latest position.
+function saveActiveScroll() {
+  globalThis.clearTimeout(scrollSaveTimer);
+  if (ignoreNextPopstate || reloadCollapsePending || openDialogOverlay()) return;
+  const state = history.state || {};
+  if (state.mgcDialog || state.artifact) return;
+  const view = currentCompanionView();
+  if (view === 'artifact' || (state.mgcView || 'home') !== view) return;
+  if (state.mgcScroll === globalThis.scrollY) return;
+  rememberCurrentEntry(view, globalThis.scrollY);
+}
+
+function noteActiveScroll() {
+  if (!activeEntryKey || ignoreNextPopstate || reloadCollapsePending || openDialogOverlay()) return;
+  const state = history.state || {};
+  if (state.mgcDialog || state.artifact || state.mgcKey !== activeEntryKey) return;
+  const view = currentCompanionView();
+  if (view === 'artifact' || (state.mgcView || 'home') !== view) return;
+  scrollByEntry.set(activeEntryKey, globalThis.scrollY);
+}
+
+function saveActiveScrollSoon() {
+  noteActiveScroll();
+  globalThis.clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = globalThis.setTimeout(saveActiveScroll, 150);
+}
+
+// A dialog gets its own same-document history entry, so Back/edge swipe closes it even on the first app entry.
+// Dialogs open only from a tap, so browsers keep this entry for Back.
+function pushDialogEntry(id) {
+  dialogBaseDepth = historyDepth();
+  try {
+    const key = newEntryKey();
+    history.pushState({ ...(history.state || {}), mgcDialog: id, mgcDepth: dialogBaseDepth + 1, mgcKey: key }, '', globalThis.location.href);
+    activeEntryKey = key;
+  } catch {
+    dialogBaseDepth = null;
+    return;
+  }
+  syncKnownHistoryDepth();
+}
+
+// When a dialog closes by its own button or Escape, remove its history entry so Back is never a dead press.
+function releaseDialogEntry() {
+  dialogBaseDepth = null;
+  if (!history.state?.mgcDialog) return;
+  ignoreNextPopstate = true;
+  history.back();
+  globalThis.setTimeout(() => { ignoreNextPopstate = false; }, 1500);
+}
+
 function commitViewChange(before, beforeScroll) {
   const after = currentCompanionView();
   if (after === before || after === 'artifact' || before === 'artifact') return;
   rememberCurrentEntry(before, beforeScroll);
+  if (activeEntryKey) scrollByEntry.set(activeEntryKey, beforeScroll);
   try {
-    history.pushState({ mgcView: after, mgcDepth: historyDepth() + 1 }, '', globalThis.location.pathname + globalThis.location.search);
+    const key = newEntryKey();
+    history.pushState({ mgcView: after, mgcDepth: historyDepth() + 1, mgcKey: key }, '', globalThis.location.pathname + globalThis.location.search);
+    activeEntryKey = key;
   } catch {}
   syncKnownHistoryDepth();
 }
@@ -133,6 +204,7 @@ function renderState(state = store.getState()) {
   const derived = renderCompanionSupportStatus(setupOptions(state));
   document.querySelector('#install-panel').hidden = derived.setup === 'complete' && !setupPanelRequested;
   renderCompanionHome(store.getState(), isStandalone(), workerState, offlineResult);
+  renderTourCard();
 }
 
 let qrReturnFocus = null;
@@ -159,13 +231,15 @@ function openQrModal(trigger = null) {
   const urlDisplay = document.querySelector('#companion-qr-url');
   if (urlDisplay) urlDisplay.textContent = releaseMetadata.pwa_url;
   if (container) renderQrCodeSvg(container, releaseMetadata.pwa_url);
+  const wasHidden = overlay.hidden;
   overlay.hidden = false;
   setOnboardingBackgroundInert(true);
   document.body.style.overflow = 'hidden';
+  if (wasHidden) pushDialogEntry('qr');
   globalThis.setTimeout(() => overlay.querySelector('button[data-action="dismiss-qr"]')?.focus(), 0);
 }
 
-function closeQrModal() {
+function closeQrModal({ fromHistory = false } = {}) {
   const overlay = document.querySelector('#companion-qr-overlay');
   if (!overlay || overlay.hidden) return;
   overlay.hidden = true;
@@ -173,6 +247,7 @@ function closeQrModal() {
   document.body.style.overflow = '';
   const target = qrReturnFocus?.isConnected ? qrReturnFocus : document.querySelector('#home-primary-action');
   target?.focus?.({ preventScroll: true });
+  if (!fromHistory) releaseDialogEntry();
 }
 
 function openOnboarding(trigger = null) {
@@ -182,13 +257,15 @@ function openOnboarding(trigger = null) {
   onboardingReturnFocus = active && active !== document.body ? active : document.querySelector('#home-primary-action');
   onboardingStep = 0;
   renderCompanionOnboarding(onboardingStep);
+  const wasHidden = overlay.hidden;
   overlay.hidden = false;
   setOnboardingBackgroundInert(true);
   document.body.style.overflow = 'hidden';
+  if (wasHidden) pushDialogEntry('onboarding');
   globalThis.setTimeout(() => document.querySelector('#companion-onboarding-next')?.focus(), 0);
 }
 
-function closeOnboarding(status) {
+function closeOnboarding(status, { fromHistory = false } = {}) {
   const overlay = document.querySelector('#companion-onboarding');
   if (!overlay || overlay.hidden) return;
   overlay.hidden = true;
@@ -199,6 +276,35 @@ function closeOnboarding(status) {
   });
   const target = onboardingReturnFocus?.isConnected ? onboardingReturnFocus : document.querySelector('#home-primary-action');
   target?.focus?.({ preventScroll: true });
+  if (!fromHistory) releaseDialogEntry();
+}
+
+// Option A (owner decision, Dec 4): a short first-visit tour card on Home with a visible X. Nothing opens by itself.
+function renderTourCard() {
+  const card = document.querySelector('#companion-tour-card');
+  if (card) card.hidden = !tourCardActive;
+}
+
+function recordTourStatus(status) {
+  store.update(state => {
+    state.setup.onboarding = { version: COMPANION_ONBOARDING_VERSION, status, recordedAt: new Date().toISOString() };
+  });
+}
+
+function dismissTourCard() {
+  if (!tourCardActive) return;
+  const card = document.querySelector('#companion-tour-card');
+  const hadFocus = Boolean(card?.contains(document.activeElement));
+  tourCardActive = false;
+  renderTourCard();
+  recordTourStatus('dismissed');
+  if (hadFocus) document.querySelector('#home-primary-action')?.focus({ preventScroll: true });
+}
+
+function startTourFromCard() {
+  tourCardActive = false;
+  renderTourCard();
+  openOnboarding(document.querySelector('#home-primary-action'));
 }
 
 async function copySupportText(text, previewSelector, statusSelector) {
@@ -291,7 +397,9 @@ async function handleAction(action, button) {
     const depth = historyDepth() + 1;
     renderArtifactDocument(url);
     navigateTo('artifact');
-    history.pushState({ artifact: url, mgcDepth: depth }, '', '#artifact=' + encodeURIComponent(url));
+    const key = newEntryKey();
+    history.pushState({ artifact: url, mgcDepth: depth, mgcKey: key }, '', '#artifact=' + encodeURIComponent(url));
+    activeEntryKey = key;
     syncKnownHistoryDepth();
   }
   if (action === 'back-to-companion') {
@@ -364,6 +472,8 @@ async function handleAction(action, button) {
     if (result.status === 'failed') showToast('Update check failed. The last complete package remains available.');
   }
   if (action === 'replay-tutorial') openOnboarding(button);
+  if (action === 'dismiss-tour-card') dismissTourCard();
+  if (action === 'start-tour') startTourFromCard();
   if (action === 'tutorial-back') {
     onboardingStep = Math.max(0, onboardingStep - 1);
     renderCompanionOnboarding(onboardingStep);
@@ -700,26 +810,65 @@ try {
 } catch {}
 
 if (store.getState().setup.onboarding.version !== COMPANION_ONBOARDING_VERSION) {
-  globalThis.setTimeout(() => openOnboarding(), 0);
+  // First visit of this tutorial version: show the card for this visit only. Recording it now means an ordinary
+  // reopen never brings the card (or the tutorial) back; Help > Replay Tutorial still opens it on request.
+  tourCardActive = true;
+  recordTourStatus('offered');
+  renderTourCard();
 }
+
+// A reload on a dialog's history entry: the dialog is gone, so that entry is collapsed (see below).
+reloadCollapsePending = Boolean(history.state?.mgcDialog) && historyDepth() > 0;
 
 const initialHash = globalThis.location.hash;
 if (initialHash.startsWith('#artifact=')) {
   const url = decodeURIComponent(initialHash.slice(10));
   renderArtifactDocument(url);
   navigateTo('artifact');
-} else if (history.state?.mgcView && history.state.mgcView !== 'home') {
+} else if (!reloadCollapsePending && history.state?.mgcView && history.state.mgcView !== 'home') {
   // A reload always opens Home; keep this entry's history depth but record the view actually shown.
   try {
     history.replaceState({ mgcView: 'home', mgcDepth: historyDepth() }, '', globalThis.location.href);
   } catch {}
+}
+if (reloadCollapsePending) {
+  // Step back off the stale dialog entry to the entry it was opened over; the popstate handler finishes the reload.
+  history.back();
+} else {
+  try {
+    const { mgcDialog, ...state } = history.state || {};
+    if (mgcDialog || !state.mgcKey) history.replaceState({ ...state, mgcKey: state.mgcKey || newEntryKey() }, '', globalThis.location.href);
+  } catch {}
+  activeEntryKey = history.state?.mgcKey || null;
 }
 syncKnownHistoryDepth();
 
 globalThis.addEventListener('online', () => renderState());
 globalThis.addEventListener('offline', () => renderState());
 
+globalThis.addEventListener('scroll', saveActiveScrollSoon, { passive: true });
+globalThis.addEventListener('pagehide', saveActiveScroll);
+
 globalThis.addEventListener('popstate', (event) => {
+  globalThis.clearTimeout(scrollSaveTimer);
+  activeEntryKey = event.state?.mgcKey || null;
+  if (reloadCollapsePending) {
+    // Finish a reload that happened while a dialog was open: now on the entry the dialog was opened over.
+    reloadCollapsePending = false;
+    try {
+      const state = history.state || {};
+      const isArtifact = globalThis.location.hash.startsWith('#artifact=');
+      const next = { ...state, mgcKey: state.mgcKey || newEntryKey() };
+      if (!isArtifact && next.mgcView && next.mgcView !== 'home') {
+        next.mgcView = 'home';
+        delete next.mgcScroll;
+      }
+      history.replaceState(next, '', globalThis.location.href);
+      activeEntryKey = next.mgcKey;
+    } catch {}
+    syncKnownHistoryDepth();
+    return;
+  }
   if (ignoreNextPopstate) {
     ignoreNextPopstate = false;
     syncKnownHistoryDepth();
@@ -728,14 +877,25 @@ globalThis.addEventListener('popstate', (event) => {
   const dialog = openDialogOverlay();
   if (dialog) {
     // Back (or the edge swipe) while a dialog is open closes the dialog and leaves the view underneath unchanged.
-    const delta = knownHistoryDepth - historyDepth();
-    if (dialog.id === 'companion-qr-overlay') closeQrModal();
-    else closeOnboarding('dismissed');
+    const target = dialogBaseDepth ?? knownHistoryDepth;
+    const delta = target - historyDepth();
+    if (dialog.id === 'companion-qr-overlay') closeQrModal({ fromHistory: true });
+    else closeOnboarding('dismissed', { fromHistory: true });
+    dialogBaseDepth = null;
     if (delta !== 0) {
       ignoreNextPopstate = true;
       history.go(delta);
       globalThis.setTimeout(() => { ignoreNextPopstate = false; }, 1500);
+    } else {
+      syncKnownHistoryDepth();
     }
+    return;
+  }
+  if (event.state?.mgcDialog) {
+    // Forward onto the entry of a dialog that is already closed: step back off it instead of showing a dead entry.
+    ignoreNextPopstate = true;
+    history.back();
+    globalThis.setTimeout(() => { ignoreNextPopstate = false; }, 1500);
     return;
   }
   const overlayOrigin = objectiveSelectorOverlayOrigin();
@@ -773,8 +933,10 @@ globalThis.addEventListener('popstate', (event) => {
     navigateTo(view);
   }
   if (returnToObjectiveTrigger && view !== 'home') focusObjectiveTrigger();
-  if (typeof state.mgcScroll === 'number') {
-    restoreScroll(state.mgcScroll);
+  const remembered = scrollByEntry.get(state.mgcKey);
+  const savedTop = typeof remembered === 'number' ? remembered : state.mgcScroll;
+  if (typeof savedTop === 'number') {
+    restoreScroll(savedTop);
   } else if (leavingArtifact) {
     const overview = document.querySelector('.artifact-overview') || document.querySelector('#artifact-cards');
     overview?.scrollIntoView({ block: 'start', behavior: 'instant' });

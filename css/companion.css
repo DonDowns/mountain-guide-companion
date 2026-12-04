@@ -442,6 +442,53 @@ h3 {
   margin: 4px 0 0;
 }
 
+.tour-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 20px 64px 20px 20px;
+  border: 2px solid var(--color-accent-gold);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tour-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tour-card p {
+  margin: 4px 0 0;
+}
+
+.tour-card .secondary-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tour-card-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tour-card-close:hover {
+  background: var(--color-canvas);
+}
+
 .home-status {
   display: grid;
   gap: 14px;
@@ -1389,6 +1436,7 @@ textarea {
   }
 
   .setup-host,
+  .tour-card,
   .artifact-overview {
     grid-column: 1 / -1;
   }
@@ -1478,12 +1526,14 @@ textarea {
   }
 
   .update-banner,
+  .tour-card,
   .onboarding-actions {
     align-items: stretch;
     flex-direction: column;
   }
 
   .update-banner button,
+  .tour-card .secondary-button,
   .onboarding-actions button {
     width: 100%;
   }

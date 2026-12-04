@@ -7,11 +7,11 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "2082fa846c9cd09a15ce5ace7902b9789a9e73834465903c1cbe94e53d2efac3",
+  "bundle_content_sha256": "811ddbd5f85d6d94ad97596967967e8e01dc7269395508789480daba1c05803c",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
   "entry_count": 22,
-  "total_bytes": 1800571,
+  "total_bytes": 1808870,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -20,15 +20,15 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "2acf7eb5ad4ecb9eb0ee11453a6312f9094e16038b35366e4d37572c94128232",
-      "bytes": 18933,
+      "sha256": "800f5df93c8d3db21bf561477e92bab576ddea35bd53745960145828645c7620",
+      "bytes": 19525,
       "role": "application-shell",
       "required": true
     },
     {
       "path": "css/companion.css",
-      "sha256": "a00b2b2000deffd4caea42549ba4b62b436d24cb3bbae606acab237db6868768",
-      "bytes": 34742,
+      "sha256": "85363ff684b952f2762fbd1b428c0ae1e0dd3e275e70c337f2bcf46f2bab2c82",
+      "bytes": 35587,
       "role": "application-style",
       "required": true
     },
@@ -48,8 +48,8 @@
     },
     {
       "path": "js/companion-state.js",
-      "sha256": "723e586f87c8771517b576a14fdf3103e1e94a1116c286ab86aa1d888412d2b9",
-      "bytes": 6400,
+      "sha256": "543900c3267d469b2b0084112fef847b55e0ac72662eae810be7b699ac86d2d1",
+      "bytes": 6411,
       "role": "device-local-state",
       "required": true
     },
@@ -76,8 +76,8 @@
     },
     {
       "path": "js/companion.js",
-      "sha256": "85d7871e42635278232e5ea002119fc507bfa9c4bad2c466d77abe9ac666cb68",
-      "bytes": 32394,
+      "sha256": "0ca13574a285598aa8e36c5f120e3f3a5034f049102eede5785c3360904277e2",
+      "bytes": 39245,
       "role": "application-controller",
       "required": true
     },
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "f699513cac22a46e2b248bf4583c4071357bad13609bb78f5d07d58270ba4a50",
+      "sha256": "c38a52be75f8c302536ac782259f4a1159b74a12a31fb7c7b034aa7b5a5a5068",
       "bytes": 914,
       "role": "release-metadata",
       "required": true
