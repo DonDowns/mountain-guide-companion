@@ -986,7 +986,8 @@ textarea {
 .onboarding-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  /* Above the sticky header (100) and objective bar (90); below the artifact viewer (1000). */
+  z-index: 110;
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -1037,7 +1038,8 @@ textarea {
 .qr-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  /* Above the sticky header (100) and objective bar (90); below the artifact viewer (1000). */
+  z-index: 110;
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
