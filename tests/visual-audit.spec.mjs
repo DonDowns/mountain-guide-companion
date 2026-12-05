@@ -14,7 +14,7 @@ test('captures the Phase 6A mountain-earth visual-audit matrix', async ({ page }
 
   await page.goto('/');
   if (desktop) {
-    await page.getByRole('button', { name: 'Skip for now' }).click();
+    await page.getByRole('button', { name: 'Dismiss tour' }).click();
     await page.getByRole('button', { name: 'Continue in Browser' }).click();
     await expectBelowHeader(page, 'Timeline');
     await page.screenshot({ path: 'tmp/visual-audit/14-desktop-timeline.png' });
@@ -24,8 +24,9 @@ test('captures the Phase 6A mountain-earth visual-audit matrix', async ({ page }
     return;
   }
 
+  await expect(page.locator('#companion-tour-card')).toBeVisible();
   await page.screenshot({ path: 'tmp/visual-audit/01-mobile-first-open.png' });
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Dismiss tour' }).click();
   await page.locator('#artifact-cards').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'tmp/visual-audit/02-mobile-artifacts.png' });
   await page.locator('#install-panel').scrollIntoViewIfNeeded();

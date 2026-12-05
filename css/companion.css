@@ -163,6 +163,21 @@ body:not(.companion-open) .app-skip-link,
   backdrop-filter: blur(16px);
 }
 
+.header-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-header .app-back {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-weight: 700;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -425,6 +440,53 @@ h3 {
 
 .update-banner p {
   margin: 4px 0 0;
+}
+
+.tour-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 20px 64px 20px 20px;
+  border: 2px solid var(--color-accent-gold);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tour-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tour-card p {
+  margin: 4px 0 0;
+}
+
+.tour-card .secondary-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tour-card-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tour-card-close:hover {
+  background: var(--color-canvas);
 }
 
 .home-status {
@@ -924,7 +986,8 @@ textarea {
 .onboarding-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  /* Above the sticky header (100) and objective bar (90); below the artifact viewer (1000). */
+  z-index: 110;
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -975,7 +1038,8 @@ textarea {
 .qr-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  /* Above the sticky header (100) and objective bar (90); below the artifact viewer (1000). */
+  z-index: 110;
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -1374,6 +1438,7 @@ textarea {
   }
 
   .setup-host,
+  .tour-card,
   .artifact-overview {
     grid-column: 1 / -1;
   }
@@ -1432,6 +1497,11 @@ textarea {
     gap: 6px;
   }
 
+  .header-lead {
+    justify-self: start;
+    max-width: 100%;
+  }
+
   .brand {
     justify-self: start;
     min-width: 0;
@@ -1458,12 +1528,14 @@ textarea {
   }
 
   .update-banner,
+  .tour-card,
   .onboarding-actions {
     align-items: stretch;
     flex-direction: column;
   }
 
   .update-banner button,
+  .tour-card .secondary-button,
   .onboarding-actions button {
     width: 100%;
   }

@@ -318,8 +318,21 @@ export function renderStaticIdentity() {
     element('strong', { text: companionData.identity.releaseStatus === 'candidate' ? 'CANDIDATE · PHYSICAL PHONE TESTING REQUIRED' : 'DRAFT COMPANION' }),
     element('span', { text: `Companion ${companionData.identity.companionVersion} · Trip Data v${companionData.identity.dataVersion}` }),
     element('span', { text: `Based on Mountain Guide ${companionData.identity.sourceRelease} · Verified ${formatDate(companionData.identity.verifiedAt)}` }),
-    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` })
+    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` }),
+    element('span', { className: 'build-stamp', text: buildStampText(null) })
   );
+}
+
+// The build shown is the offline bundle content hash reported by the service worker that is
+// actually serving this page, so a stale cached copy can never show the new build's identity.
+function buildStampText(release) {
+  if (release) return `Version ${release.companionVersion} · Build ${release.bundleContentSha256.slice(0, 12)}`;
+  return `Version ${companionData.identity.companionVersion} · Build shown once the offline copy is active`;
+}
+
+export function renderBuildStamp(release) {
+  const stamp = document.querySelector('#provenance .build-stamp');
+  if (stamp) stamp.textContent = buildStampText(release);
 }
 
 export function renderArtifacts() {
@@ -717,6 +730,16 @@ export function teardownArtifactDocument() {
   }
 }
 
+function syncAppBackControl(view) {
+  const back = document.querySelector('[data-action="app-back"]');
+  if (back) back.hidden = view === 'home' || view === 'artifact';
+}
+
+export function currentCompanionView() {
+  if (!document.body.classList.contains('companion-open')) return 'home';
+  return document.querySelector('[data-view]:not([hidden])')?.dataset.view || 'home';
+}
+
 export function navigateTo(view) {
   if (view === 'home') {
     navigateHome();
@@ -743,6 +766,7 @@ export function navigateTo(view) {
   for (const brand of document.querySelectorAll('.brand')) {
     brand.removeAttribute('aria-current');
   }
+  syncAppBackControl(view);
   const target = document.querySelector(`[data-view="${view}"]`);
   globalThis.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   target?.focus?.({ preventScroll: true });
@@ -765,6 +789,7 @@ export function navigateHome({ focus = true } = {}) {
       button.removeAttribute('aria-current');
     }
   }
+  syncAppBackControl('home');
   const home = document.querySelector('#companion-home');
   if (home) {
     home.hidden = false;

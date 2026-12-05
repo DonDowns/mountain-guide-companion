@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "bundle_id": "ddmg-companion-0-6-0-candidate-13-data-3cda95d4e6b1-b1",
+  "bundle_id": "ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1",
   "cache_namespace": "ddmg-companion",
-  "companion_version": "0.6.0-candidate.13",
+  "companion_version": "0.6.0-candidate.15",
   "data_version": "1.0.0",
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "5d7dcc1fa2485932056d21e5343d3f72b877a19ad08f71bd148f2c3866da8a3c",
+  "bundle_content_sha256": "5bfb32e969311c73f57637a11755941c8b4c7811c768d1b41773df701ac63e3e",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
-  "entry_count": 21,
-  "total_bytes": 1693410,
+  "entry_count": 22,
+  "total_bytes": 1809064,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -20,15 +20,15 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "2f1cf199002c8f8130577133c572bdebca146796fb0a8429cbdf0b931ba24cf8",
-      "bytes": 18645,
+      "sha256": "800f5df93c8d3db21bf561477e92bab576ddea35bd53745960145828645c7620",
+      "bytes": 19525,
       "role": "application-shell",
       "required": true
     },
     {
       "path": "css/companion.css",
-      "sha256": "ff14726d3aeb8864efcb9d986081b3630645efecfd550d4d80eaa725affeb808",
-      "bytes": 34464,
+      "sha256": "49775e182041b206dfc6cedf36c61e77fc474f6906e06428a7221bc08f988ae5",
+      "bytes": 35781,
       "role": "application-style",
       "required": true
     },
@@ -41,15 +41,15 @@
     },
     {
       "path": "js/companion-data.js",
-      "sha256": "d93a43a2a76e8e2b7c41f94c25afba0edc5ff4200bc5d26f7d715b1eec33115e",
+      "sha256": "cd77dc660cc03e4397a19229474dc9e04f57967adbc862789d940cc46b55204b",
       "bytes": 17179,
       "role": "canonical-runtime-data",
       "required": true
     },
     {
       "path": "js/companion-state.js",
-      "sha256": "723e586f87c8771517b576a14fdf3103e1e94a1116c286ab86aa1d888412d2b9",
-      "bytes": 6400,
+      "sha256": "543900c3267d469b2b0084112fef847b55e0ac72662eae810be7b699ac86d2d1",
+      "bytes": 6411,
       "role": "device-local-state",
       "required": true
     },
@@ -62,22 +62,22 @@
     },
     {
       "path": "js/companion-install.js",
-      "sha256": "854b3fad3165dad154d5aef40b281b5b838a244365dddb9755ba7af8ef9eb6fa",
-      "bytes": 8632,
+      "sha256": "3741242e110e784c9dd1adc765d73064e35ff1f704f0beaa77b9706854dad75a",
+      "bytes": 9082,
       "role": "install-and-offline-control",
       "required": true
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "b4434e304823cea44a20f94d882e3d3d0bbccd77e6cd54d534afca0ca8a66e05",
-      "bytes": 47662,
+      "sha256": "40b12b91a70a2db876e09343acec217293d0917117174d2abfe96e82022afdf2",
+      "bytes": 48798,
       "role": "application-ui",
       "required": true
     },
     {
       "path": "js/companion.js",
-      "sha256": "c0d97b5c9f74e86d1c9b02cc96020f6acb6fc1ae332918e9574e77faad1788fa",
-      "bytes": 24838,
+      "sha256": "0ca13574a285598aa8e36c5f120e3f3a5034f049102eede5785c3360904277e2",
+      "bytes": 39245,
       "role": "application-controller",
       "required": true
     },
@@ -100,6 +100,13 @@
       "sha256": "67ccb079c74c2a4f9fceb278e13d4720fc7e043a861a39989e3531623a21525f",
       "bytes": 475,
       "role": "maskable-application-icon",
+      "required": true
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "sha256": "cc407f5e6b9cdf341344e6cd2130ee58a112947c9f2594c7f4abe2bb000e7145",
+      "bytes": 97453,
+      "role": "apple-touch-icon",
       "required": true
     },
     {
@@ -160,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "3924b9ebc35efe11a49c2f00374ef8560597514055ca68e9c45c0f427ecc620c",
+      "sha256": "6649100ab3cf3b3ddc5f350a77bc4b3082e540f8b481658e4f35f8c58f2710b1",
       "bytes": 914,
       "role": "release-metadata",
       "required": true
