@@ -1,6 +1,6 @@
 import { expect, test as base } from '@playwright/test';
 
-// Audit (PCT #125 7430902203): dialogs must sit above the sticky header and objective bar,
+// Audit (PCT #125, audit item 1): dialogs must sit above the sticky header and objective bar,
 // their top X must be visible and tappable, focus must return, and closing must not change tabs;
 // at 390 px the compact header must keep Red Mode / Back and Home's Share, QR and Setup usable.
 
