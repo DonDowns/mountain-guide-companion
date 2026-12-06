@@ -948,6 +948,37 @@ test('candidate.12: Weather Snapshot card rendering, source attribution, and saf
   expect(timelineText).not.toMatch(/safe to proceed|all clear|route is safe|weather permits|approved to continue|safe to climb|good to go/i);
 });
 
+test('audit 2026-12-04: Timeline times and Decision Gates come before the packaged weather placeholder', async ({ page }) => {
+  await page.goto('/');
+  await openCompanion(page);
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  const invariant = page.locator('#weather-invariant');
+  const times = page.locator('#selected-objective .time-grid');
+  const gates = page.locator('#timeline-view .decision-section');
+  const weather = page.locator('#weather-snapshot');
+  await expect(invariant).toHaveText(companionData.invariants.weather);
+  await expect(times).toBeVisible();
+  await expect(gates).toBeVisible();
+  await expect(weather).toBeVisible();
+  const order = await page.evaluate(() => {
+    const q = s => document.querySelector(s);
+    const before = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const inv = q('#weather-invariant');
+    const time = q('#selected-objective .time-grid');
+    const gate = q('#timeline-view .decision-section');
+    const wx = q('#weather-snapshot');
+    const top = el => el.getBoundingClientRect().top;
+    return {
+      dom: before(inv, time) && before(time, gate) && before(gate, wx),
+      visual: top(inv) < top(time) && top(time) < top(gate) && top(gate) < top(wx)
+    };
+  });
+  expect(order).toEqual({ dom: true, visual: true });
+  // The weather card keeps its uncertainty statement and source attribution after the move.
+  await expect(weather.locator('#weather-snapshot-invariant')).toHaveText('Weather is evidence, not permission.');
+  await expect(weather.locator('#weather-snapshot-source')).toContainText(/Mountain Guide v15.3.10/);
+});
+
 test('candidate.13: Share Companion invokes native Web Share and does not open QR modal', async ({ page }) => {
   await page.addInitScript(() => {
     globalThis.__shareInvocations = [];

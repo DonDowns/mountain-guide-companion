@@ -100,6 +100,16 @@
         <h2 id="timeline-title">Timeline</h2>
         <p class="safety-invariant" id="weather-invariant"></p>
       </div>
+      <div id="objective-selector" class="objective-selector" aria-label="Select current objective"></div>
+      <div id="selected-objective" class="selected-objective"></div>
+      <section class="decision-section" tabindex="-1" aria-labelledby="decision-title">
+        <div class="section-heading compact-heading">
+          <p class="eyebrow">WHAT SHOULD CAUSE US TO REASSESS?</p>
+          <h3 id="decision-title">Decision Gates</h3>
+        </div>
+        <p class="boundary-note">Each prompt is a cue to reassess, not permission to continue.</p>
+        <div id="decision-gates" class="decision-gates"></div>
+      </section>
       <section class="weather-snapshot-card" id="weather-snapshot" aria-labelledby="weather-snapshot-title">
         <div class="weather-snapshot-header">
           <div>
@@ -118,16 +128,6 @@
         <div class="weather-snapshot-actions">
           <button class="secondary-button" type="button" data-action="check-shared-update">Check for Updated Shared Information</button>
         </div>
-      </section>
-      <div id="objective-selector" class="objective-selector" aria-label="Select current objective"></div>
-      <div id="selected-objective" class="selected-objective"></div>
-      <section class="decision-section" tabindex="-1" aria-labelledby="decision-title">
-        <div class="section-heading compact-heading">
-          <p class="eyebrow">WHAT SHOULD CAUSE US TO REASSESS?</p>
-          <h3 id="decision-title">Decision Gates</h3>
-        </div>
-        <p class="boundary-note">Each prompt is a cue to reassess, not permission to continue.</p>
-        <div id="decision-gates" class="decision-gates"></div>
       </section>
       <section class="milestone-section" aria-labelledby="milestone-title">
         <div class="section-heading compact-heading">

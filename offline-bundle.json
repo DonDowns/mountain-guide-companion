@@ -7,7 +7,7 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "5bfb32e969311c73f57637a11755941c8b4c7811c768d1b41773df701ac63e3e",
+  "bundle_content_sha256": "da02991053792ef4b47042974643854eff053a7cf9d96f6d103dffda48185831",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
   "entry_count": 22,
@@ -20,7 +20,7 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "800f5df93c8d3db21bf561477e92bab576ddea35bd53745960145828645c7620",
+      "sha256": "e0398bdc5db0f0dabbac2230098411c5770aefc250728518c0c7bc4cd49334b5",
       "bytes": 19525,
       "role": "application-shell",
       "required": true
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "6649100ab3cf3b3ddc5f350a77bc4b3082e540f8b481658e4f35f8c58f2710b1",
+      "sha256": "91af56771c7e0e2969e7c2cee3bf5e2d67097526c4b7c62251d9d9348f2b028e",
       "bytes": 914,
       "role": "release-metadata",
       "required": true
