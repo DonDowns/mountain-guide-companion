@@ -129,9 +129,13 @@ function decisionLabel(dimension) {
   }[dimension] || 'Reassessment';
 }
 
-function setupItem(label, complete, detail = '') {
+function setupItem(label, complete, detail = '', status = complete ? 'Done' : 'Not yet') {
   const mark = element('span', { className: 'status-mark', 'aria-hidden': 'true', text: complete ? '✓' : '○' });
-  const copy = element('span', {}, [element('strong', { text: label }), ...(detail ? [element('small', { text: detail })] : [])]);
+  const copy = element('span', {}, [
+    element('strong', { text: label }),
+    element('small', { className: 'setup-status', text: `Status: ${status}` }),
+    ...(detail ? [element('small', { text: detail })] : [])
+  ]);
   return element('li', { className: complete ? 'complete' : 'pending' }, [mark, copy]);
 }
 
@@ -228,10 +232,7 @@ export function renderSetupPanel(target, options) {
   ]);
 
   if (offlineResult?.checking && !offlineVerified) {
-    setupList.append(element('li', { className: 'pending' }, [
-      element('span', { ariaHidden: 'true', text: '○' }),
-      element('span', { text: 'Checking this phone…' })
-    ]));
+    setupList.append(setupItem('Checking this phone…', false, '', 'Checking'));
   } else if (!offlineVerified) {
     setupList.append(setupItem('Offline resources verified', false));
   } else {

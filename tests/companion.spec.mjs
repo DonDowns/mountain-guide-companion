@@ -997,6 +997,52 @@ test('audit 2026-12-04: Phone Setup boundary note states each limit once in plai
   expect(text).toBe('Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. It is phone preparation only, not a mountain safety check or permission to proceed.');
 });
 
+test('audit 2026-12-04: every Phone Setup step shows a written status beside its icon', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.header-setup').click();
+  const items = page.locator('#install-panel .setup-checklist li');
+  await expect(items.first()).toBeVisible();
+  const count = await items.count();
+  expect(count).toBeGreaterThanOrEqual(4);
+  for (let i = 0; i < count; i += 1) {
+    const item = items.nth(i);
+    await expect(item.locator('.status-mark')).toHaveAttribute('aria-hidden', 'true');
+    await expect(item.locator('.setup-status')).toBeVisible();
+    await expect(item.locator('.setup-status')).toHaveText(/^Status: (Done|Not yet|Checking)$/);
+    const pending = await item.evaluate(li => li.classList.contains('pending'));
+    if (pending) await expect(item.locator('.setup-status')).toHaveText(/^Status: (Not yet|Checking)$/);
+    else await expect(item.locator('.setup-status')).toHaveText('Status: Done');
+  }
+  // In a plain browser tab the Home Screen step is not done yet, and the offline boundary is still stated.
+  await expect(items.filter({ hasText: 'Running from Home Screen' }).locator('.setup-status')).toHaveText('Status: Not yet');
+  await expect(page.locator('#install-panel .setup-boundary')).toContainText('It does not evaluate weather, access, terrain, or route conditions.');
+});
+
+test('audit 2026-12-04: completed Phone Setup steps read Done', async ({ page }) => {
+  await page.goto('/');
+  await page.addInitScript(() => {
+    globalThis.__COMPANION_TEST_STANDALONE__ = true;
+    localStorage.setItem('mgc-companion-local-state', JSON.stringify({
+      schemaVersion: 4,
+      setup: {
+        onboarding: { version: 'companion-onboarding-candidate-8-v1', status: 'completed', recordedAt: '2026-08-11T00:00:00.000Z' },
+        offlineVerifiedAt: '2026-08-11T01:00:00.000Z',
+        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1',
+        airplaneModeTestCompletedAt: '2026-08-11T02:00:00.000Z'
+      }
+    }));
+  });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+  await expect(page.locator('.header-setup')).toHaveText('Phone Setup ✓');
+  await page.locator('.header-setup').click();
+  const statuses = page.locator('#install-panel .setup-checklist .setup-status');
+  await expect(statuses.first()).toBeVisible();
+  const texts = await statuses.allInnerTexts();
+  expect(texts.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(texts.map(t => t.trim()))).toEqual(new Set(['Status: Done']));
+});
+
 test('candidate.13: Share Companion invokes native Web Share and does not open QR modal', async ({ page }) => {
   await page.addInitScript(() => {
     globalThis.__shareInvocations = [];
