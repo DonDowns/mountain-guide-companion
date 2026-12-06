@@ -245,7 +245,7 @@ export function renderSetupPanel(target, options) {
   ));
 
   children.push(setupList);
-  children.push(element('p', { className: 'boundary-note setup-boundary', text: 'Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. This confirms phone/offline preparation only and does not evaluate weather, access, terrain, route conditions, mountain safety, or permission to proceed.' }));
+  children.push(element('p', { className: 'boundary-note setup-boundary', text: 'Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. It is phone preparation only, not a mountain safety check or permission to proceed.' }));
 
   if (offlineResult && !offlineResult.checking && !offlineVerified && offlineResult.attempted) {
     children.push(element('div', { className: 'offline-result', role: 'status' }, [

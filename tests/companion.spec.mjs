@@ -979,6 +979,24 @@ test('audit 2026-12-04: Timeline times and Decision Gates come before the packag
   await expect(weather.locator('#weather-snapshot-source')).toContainText(/Mountain Guide v15.3.10/);
 });
 
+test('audit 2026-12-04: Phone Setup boundary note states each limit once in plain words', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.header-setup').click();
+  const note = page.locator('#install-panel .setup-boundary');
+  await expect(note).toBeVisible();
+  const text = (await note.innerText()).trim();
+  // Required safety boundary is kept word for word.
+  expect(text).toContain('Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions.');
+  // Each limit appears once: no repeated "does not evaluate" list.
+  expect(text.match(/does not evaluate/g)).toHaveLength(1);
+  expect(text.match(/weather/g)).toHaveLength(1);
+  // Every limit from the old wording is still stated.
+  for (const limit of ['weather', 'access', 'terrain', 'route conditions', 'phone preparation only', 'mountain safety', 'permission to proceed']) {
+    expect(text).toContain(limit);
+  }
+  expect(text).toBe('Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. It is phone preparation only, not a mountain safety check or permission to proceed.');
+});
+
 test('candidate.13: Share Companion invokes native Web Share and does not open QR modal', async ({ page }) => {
   await page.addInitScript(() => {
     globalThis.__shareInvocations = [];

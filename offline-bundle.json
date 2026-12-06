@@ -7,11 +7,11 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "da02991053792ef4b47042974643854eff053a7cf9d96f6d103dffda48185831",
+  "bundle_content_sha256": "ed695149a26210040f6e073ec3e48851e996b2a19ae020672f7bf1b6a42467f5",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "candidate",
   "entry_count": 22,
-  "total_bytes": 1809064,
+  "total_bytes": 1808994,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -69,8 +69,8 @@
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "40b12b91a70a2db876e09343acec217293d0917117174d2abfe96e82022afdf2",
-      "bytes": 48798,
+      "sha256": "a2094b1ed39f85d72cb6673c4151720cc07f0f7c0ed917f9aab353c496d9af92",
+      "bytes": 48728,
       "role": "application-ui",
       "required": true
     },
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "91af56771c7e0e2969e7c2cee3bf5e2d67097526c4b7c62251d9d9348f2b028e",
+      "sha256": "d65f9ff24b3793e25e72d98956451a3a814d80a1c4ef02a9d83c29659b0f3ae9",
       "bytes": 914,
       "role": "release-metadata",
       "required": true
