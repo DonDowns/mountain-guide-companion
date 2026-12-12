@@ -91,9 +91,9 @@ async function shareOrCopy(payload, copyValue, promptMessage) {
   return copyText(copyValue, promptMessage);
 }
 
-export async function sharePublicCompanion(publicUrl, title) {
+export async function sharePublicCompanion(publicUrl, title, text) {
   return shareOrCopy(
-    { title, text: 'Open the Mountain Guide Companion for the current trip.', url: publicUrl },
+    { title, text, url: publicUrl },
     publicUrl,
     'Copy this public Companion link:'
   );

@@ -1,7 +1,7 @@
 {
-  "companion_version": "0.6.0-candidate.15",
+  "companion_version": "0.6.0",
   "generated_at": "2026-08-11T13:37:49Z",
-  "release_status": "candidate",
+  "release_status": "field_release",
   "offline_bundle_version": 1,
   "cache_namespace": "ddmg-companion",
   "public_base_url": "https://companion.vondadowns.com/",

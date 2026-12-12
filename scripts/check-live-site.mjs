@@ -3,14 +3,17 @@ import { readFile } from 'node:fs/promises';
 import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { committedReleasePresentation } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
 const requestedBase = process.argv[2] || process.env.COMPANION_LIVE_URL || 'https://companion.vondadowns.com/';
 const baseUrl = new URL(requestedBase.endsWith('/') ? requestedBase : `${requestedBase}/`);
 const expectedPublicBase = 'https://companion.vondadowns.com/';
-const testVersionLabel = 'Test version';
-const fieldReleaseNotice = 'Physical phone testing is still required. This is not yet a field release.';
+// The badge and notice a deployment must show are the ones for the release status committed in this checkout.
+const committedRelease = committedReleasePresentation(repoRoot);
+const testVersionLabel = committedRelease.badgeLabel;
+const fieldReleaseNotice = committedRelease.notice;
 const defaultLifecycleTimeoutMs = 10000;
 
 function sha256(bytes) {
@@ -2363,7 +2366,7 @@ export async function checkOnce(options = {}) {
     : (path, loadOptions) => fetchDeploymentResource(path, { liveBaseUrl, allowedPaths: approvedPaths, fetchImpl, signal: loadOptions.signal }));
   const errors = [];
   if (release.companion_version !== localRelease.companion_version) errors.push('candidate version mismatch');
-  if (release.release_status !== 'candidate') errors.push('release status mismatch');
+  if (release.release_status !== localRelease.release_status || release.release_status !== committedRelease.status) errors.push('release status mismatch');
   if (release.pwa_url !== expectedPublicBase) errors.push('public URL contract mismatch');
   if (release.manifest_sha256 !== sha256(localManifestBytes)) errors.push('canonical manifest fingerprint mismatch');
   if (release.bundle_id !== bundle.bundle_id) errors.push('release/offline bundle identity mismatch');
@@ -2398,7 +2401,7 @@ export async function checkOnce(options = {}) {
   });
   if (!disclosure.pass) {
     errors.push(
-      `visible test-version disclosure is absent from deployed HTML ` +
+      `visible release-status disclosure is absent from deployed HTML ` +
       `(expected “${testVersionLabel}” and “${fieldReleaseNotice}”; ` +
       `badge: ${disclosure.badge.reason || 'pass'}; notice: ${disclosure.notice.reason || 'pass'})`
     );

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { runValidation } from './validate-manifest.mjs';
+import { isReleaseStatus, releasePresentation } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -41,7 +42,7 @@ async function main() {
     ['source_release', manifest.metadata.source_release],
     ['source_commit', manifest.metadata.source_commit],
     ['verified_at', manifest.metadata.verified_at],
-    ['release_status', 'candidate']
+    ['release_status', buildConfig.release_status]
   ]) {
     if (release[key] !== expected) errors.push(`release.json ${key} mismatch`);
     if (releaseMetadata[key] !== expected) errors.push(`generated release metadata ${key} mismatch`);
@@ -62,9 +63,53 @@ async function main() {
 
   for (const required of [
     'Mountain Guide Companion', 'Prepare This Phone', 'Companion Home', 'Continue in Browser', 'Home', 'Timeline', 'Route', 'Emergency', 'Red',
-    '↑ Top', 'CALL 911 FIRST', 'Three Companion Artifacts', 'Test version', 'Help &amp; Diagnostics',
-    'Copy Problem Report', 'Copy Feature Request', 'Check for New Shared Information', 'not yet a field release'
+    '↑ Top', 'CALL 911 FIRST', 'Three Companion Artifacts', 'Help &amp; Diagnostics',
+    'Copy Problem Report', 'Copy Feature Request', 'Check for New Shared Information'
   ]) requireText(html.toLowerCase(), required.toLowerCase(), 'index.html', errors);
+
+  // Release-status disclosure: one defined status, a version of the matching form, and the exact words for that
+  // status in the static page and in the generated data, so a field release can never show test-version wording
+  // (or the reverse).
+  if (!isReleaseStatus(buildConfig.release_status)) {
+    errors.push('build config release_status is not defined in scripts/release-status.mjs');
+  } else {
+    const presentation = releasePresentation(buildConfig.release_status, manifest.trip);
+    const versionForm = buildConfig.release_status === 'field_release' ? /^\d+\.\d+\.\d+$/ : /^\d+\.\d+\.\d+-candidate\.\d+$/;
+    if (!versionForm.test(buildConfig.companion_version)) errors.push('Companion version form does not match its release status');
+    requireText(html, `<small id="release-badge">${presentation.badgeLabel}</small>`, 'index.html', errors);
+    requireText(html, `<p class="release-note">${presentation.notice}</p>`, 'index.html', errors);
+    requireText(html, `<meta name="description" content="${presentation.metaDescription}">`, 'index.html', errors);
+    requireText(html, `<p class="welcome-summary" id="welcome-summary">${presentation.homeSummaryBrowser}</p>`, 'index.html', errors);
+    requireText(html, `<h2 id="purpose-title">${presentation.purposeTitle}</h2>`, 'index.html', errors);
+    requireText(html, `<p>${presentation.purposeBody}</p>`, 'index.html', errors);
+    if (webManifest.description !== presentation.manifestDescription) errors.push('web manifest description does not match the release status');
+    if (JSON.stringify(companionData.identity.release) !== JSON.stringify(presentation)) {
+      errors.push('generated release-status wording differs from scripts/release-status.mjs');
+    }
+    if (buildConfig.release_status === 'field_release') {
+      // A trip record must not invite anyone to prepare for, or rely on it during, a trip. These phrases belong to
+      // the candidate wording only; the page and the hand-written browser source must not carry them.
+      // Every tracked browser script is scanned. Only js/companion-data.js is left out: it is generated, and its
+      // release wording is already compared exactly with scripts/release-status.mjs above.
+      const browserScripts = execFileSync('git', ['ls-files', '-z', '--', 'js'], { cwd: repoRoot, encoding: 'utf8' })
+        .split('\0').filter(path => path.endsWith('.js') && path !== 'js/companion-data.js');
+      if (!browserScripts.includes('js/companion.js')) errors.push('browser script list is incomplete');
+      const pageSources = [['index.html', html], ['manifest.webmanifest', JSON.stringify(webManifest)]];
+      for (const path of browserScripts) pageSources.push([path, await readFile(resolve(repoRoot, path), 'utf8')]);
+      for (const [name, source] of pageSources) {
+        for (const phrase of ['current trip', 'recommended for trip partners', 'field instrument', 'before departure']) {
+          if (source.toLowerCase().includes(phrase)) errors.push(`${name} carries trip-preparation wording (“${phrase}”) in a field release`);
+        }
+      }
+    }
+    for (const other of ['candidate', 'field_release'].filter(status => status !== buildConfig.release_status)) {
+      const foreign = releasePresentation(other, manifest.trip);
+      if (html.includes(foreign.notice) || html.includes(`>${foreign.badgeLabel}<`) || html.includes(foreign.metaDescription) ||
+          html.includes(foreign.homeSummaryBrowser) || html.includes(foreign.purposeTitle) || html.includes(foreign.purposeBody)) {
+        errors.push(`index.html still carries the ${other} disclosure wording`);
+      }
+    }
+  }
   for (const required of ['env(safe-area-inset-bottom)', 'min-height: 48px', '[data-display="red"]', 'overflow-x: hidden']) {
     requireText(css, required, 'companion.css', errors);
   }

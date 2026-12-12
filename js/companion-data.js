@@ -8,8 +8,28 @@ function deepFreeze(value) {
 }
 export const companionData = deepFreeze({
   "identity": {
-    "companionVersion": "0.6.0-candidate.15",
-    "releaseStatus": "candidate",
+    "companionVersion": "0.6.0",
+    "releaseStatus": "field_release",
+    "release": {
+      "badgeLabel": "Trip record",
+      "notice": "Record of a completed trip. Do not use it to plan or run another trip.",
+      "banner": "FIELD RELEASE · TRIP RECORD · AUG 19, 2026 – AUG 25, 2026",
+      "diagnostic": "Field release · trip record · Aug 19, 2026 – Aug 25, 2026",
+      "diagnosticReport": "Field release — trip record, Aug 19, 2026 – Aug 25, 2026; not updated for a later trip",
+      "metaDescription": "Mountain Guide Companion — the record of a completed trip. Not updated for a later trip.",
+      "manifestDescription": "The record of a completed Mountain Guide trip. Not updated for a later trip.",
+      "homeEyebrowInstalled": "TRIP RECORD",
+      "homeSummaryBrowser": "This is the record of a completed trip. You can keep it on this phone for reference. Do not use it to plan or run another trip.",
+      "homeSummaryInstalled": "Record of a completed trip. Open the timeline, verify the offline copy, or view the Field Guide and Pocket Card. Do not use it for another trip.",
+      "setupEyebrowBrowser": "OPTIONAL · TRIP RECORD",
+      "setupIntroBrowser": "You can install this trip record for offline reference. It is not prepared for another trip.",
+      "purposeTitle": "The record of one trip, not a guide for the next",
+      "purposeBody": "It shows the plan, decision prompts, and emergency information as packaged for that trip. A later trip needs its own verified Companion.",
+      "helpShared": "This is the record of a completed trip, kept as the Mountain Guide owner packaged it for that trip: the trip plan, decision prompts, communication milestones, emergency information, Field Guide, and Pocket Card. It is not updated, so do not use it to plan or run another trip.",
+      "helpOffline": "This record is not prepared for a departure. To keep it for reference without service, run Offline Check while connected, then force-quit and reopen from the Home Screen in Airplane Mode and open Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card.",
+      "tourShared": "This is now the record of that completed trip. It is not updated for a later trip; your own entries stay on this phone.",
+      "shareText": "Open the Mountain Guide Companion record of a completed trip. It is not updated for a later trip."
+    },
     "dataVersion": "1.0.0",
     "sourceRelease": "v15.3.10",
     "sourceCommit": "fb711292b2642c2296eb76c0cfe2531606029609",
@@ -17,7 +37,7 @@ export const companionData = deepFreeze({
     "verifiedAt": "2026-08-07T07:45:17Z",
     "manifestSha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
     "manifestShort": "3cda95d4e6b1",
-    "bundleId": "ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1",
+    "bundleId": "ddmg-companion-0-6-0-data-3cda95d4e6b1-b1",
     "offlineBundleVersion": 1,
     "publicBaseUrl": "https://companion.vondadowns.com/"
   },
@@ -415,15 +435,15 @@ export const companionData = deepFreeze({
   }
 });
 export const releaseMetadata = deepFreeze({
-  "companion_version": "0.6.0-candidate.15",
+  "companion_version": "0.6.0",
   "data_version": "1.0.0",
   "manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "generated_at": "2026-08-11T13:37:49Z",
   "verified_at": "2026-08-07T07:45:17Z",
-  "release_status": "candidate",
-  "bundle_id": "ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1",
+  "release_status": "field_release",
+  "bundle_id": "ddmg-companion-0-6-0-data-3cda95d4e6b1-b1",
   "offline_bundle_version": 1,
   "offline_bundle_url": "https://companion.vondadowns.com/offline-bundle.json",
   "pwa_url": "https://companion.vondadowns.com/",

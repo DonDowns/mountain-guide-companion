@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeTouchIcon } from './build-touch-icon.mjs';
+import { isReleaseStatus } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -43,8 +44,8 @@ async function entryFor([path, role]) {
 
 function assertIdentity(release, config) {
   if (release.companion_version !== config.companion_version) throw new Error('release/config Companion version mismatch');
-  if (release.release_status !== config.release_status || config.release_status !== 'candidate') {
-    throw new Error('Phase 6 release status must remain candidate');
+  if (release.release_status !== config.release_status || !isReleaseStatus(config.release_status)) {
+    throw new Error('release status must be one defined in scripts/release-status.mjs and match between release.json and the build config');
   }
   if (release.offline_bundle_version !== config.offline_bundle_version) throw new Error('offline bundle version mismatch');
   if (!release.bundle_id?.startsWith(`${config.cache_namespace}-`)) throw new Error('bundle identity is outside the Companion cache namespace');

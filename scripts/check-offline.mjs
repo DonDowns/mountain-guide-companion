@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { touchIconIsCurrent } from './build-touch-icon.mjs';
+import { isReleaseStatus } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -89,7 +90,7 @@ async function main() {
   }
   if (worker.resources.length !== bundle.resources.length) errors.push('service-worker resource count mismatch');
   if (JSON.stringify(worker.resources) !== JSON.stringify(bundle.resources)) errors.push('service-worker resource metadata mismatch');
-  if (bundle.release_status !== 'candidate' || release.release_status !== 'candidate') errors.push('Phase 6 must remain candidate');
+  if (bundle.release_status !== release.release_status || !isReleaseStatus(release.release_status)) errors.push('offline bundle and release.json must share one defined release status');
   if (bundle.cache_namespace !== 'ddmg-companion' || worker.cacheNamespace !== 'ddmg-companion') errors.push('Companion cache namespace mismatch');
 
   if (errors.length) throw new Error('Offline bundle verification failed:\n- ' + errors.join('\n- '));

@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runValidation } from './validate-manifest.mjs';
+import { releasePresentation } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -86,6 +87,7 @@ async function main() {
     identity: {
       companionVersion: config.companion_version,
       releaseStatus: config.release_status,
+      release: releasePresentation(config.release_status, manifest.trip),
       dataVersion: manifest.data_version,
       sourceRelease: manifest.metadata.source_release,
       sourceCommit: manifest.metadata.source_commit,

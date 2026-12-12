@@ -3,11 +3,11 @@ import { companionData } from './companion-data.js';
 export const COMPANION_ONBOARDING_VERSION = 'companion-onboarding-candidate-8-v1';
 
 export const companionHelpTopics = Object.freeze([
-  { id: 'shared', title: 'What the Companion is', aliases: 'shared expedition trip partner owner', body: 'This is a public, trip-scoped field reference shared by the Mountain Guide owner. It includes the packaged trip plan, decision prompts, communication milestones, emergency information, Field Guide, and Pocket Card.' },
+  { id: 'shared', title: 'What the Companion is', aliases: 'shared expedition trip partner owner', body: companionData.identity.release.helpShared },
   { id: 'sections', title: 'What each section does', aliases: 'tabs home timeline route emergency help red navigation', body: 'Home shows phone setup, packaged trip-data, and update status. Timeline shows the selected objective, planning times, decision prompts, and local milestones. Route compares packaged routes. Emergency keeps 911-first instructions and public contacts one action away. Help contains recovery guidance. Red changes presentation only.' },
   { id: 'limits', title: 'What a companion can and cannot change', aliases: 'edit owner packing gear weather permission control private', body: 'A companion can choose the current objective and save local actual-start, milestone, display, status-note, and optional private-contact state on this phone. The companion cannot edit the owner’s Mountain Guide, canonical trip facts, route facts, packing plan, or published shared package.' },
   { id: 'install', title: 'Install or save on iPhone', aliases: 'iphone safari pwa add home screen browser installing installation installed', body: 'Open this page in Safari, tap Share, choose Add to Home Screen, then open the Home Screen Companion once while online. If a link opens in a browser tab later, close it and reopen the Home Screen app.' },
-  { id: 'offline', title: 'Prepare for no signal', aliases: 'offline no service no signal airplane mode cache field weak intermittent', body: 'Install before departure, run Offline Check while connected, then force-quit and reopen from the Home Screen in Airplane Mode. Open Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card during the test.' },
+  { id: 'offline', title: 'Prepare for no signal', aliases: 'offline no service no signal airplane mode cache field weak intermittent', body: companionData.identity.release.helpOffline },
   { id: 'verify', title: 'Confirm phone setup', aliases: 'setup complete ready check installed resources control controller', body: 'Setup is complete only when the app is running from an installed Home Screen experience, the service worker controls the page, and the current packaged resources verify. The separate Airplane Mode record documents the physical reopen test; it does not evaluate mountain conditions.' },
   { id: 'freshness', title: 'Check when shared information was verified', aliases: 'last updated stale current age verified version payload package freshness', body: 'Help & Diagnostics shows the Trip Data version and verification date embedded in this package. A verified package can still contain changing facts that need rechecking. The owner controls published shared information.' },
   { id: 'refresh', title: 'Refresh shared information', aliases: 'refresh update sync latest shared information download checking downloading', body: 'While online, use Check for New Shared Information. Companion checks for one atomically verified package containing both app files and trip data, so it never mixes a new payload with an older shell. A downloaded update is labeled as an update, not phone setup.' },
@@ -21,7 +21,7 @@ export const companionHelpTopics = Object.freeze([
 ]);
 
 const onboardingSteps = Object.freeze([
-  { title: 'What was shared', body: () => `${companionData.trip.name} was packaged as a public Companion. The trip owner controls the published shared facts; your operational entries stay on this phone.` },
+  { title: 'What was shared', body: () => `${companionData.trip.name} was packaged as a public Companion. ${companionData.identity.release.tourShared}` },
   { title: 'Prepare this phone', body: () => 'On iPhone, use Safari → Share → Add to Home Screen. Open once online, then run Offline Check so the complete packaged app, trip data, Help, and physical-reference PDFs verify.' },
   { title: 'Confirm it works without service', body: () => 'Force-quit, enable Airplane Mode, reopen from the Home Screen, and check Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card. Record the test only after doing it.' },
   { title: 'Refresh, Help, and limits', body: () => 'Check for newer shared information only with a reliable connection. Help contains recovery steps. Companion is planning evidence—not rescue guidance, medical clearance, route authorization, or permission to continue.' }
@@ -178,7 +178,7 @@ export function buildCompanionDiagnostics(options) {
   return [
     'App: Mountain Guide Companion',
     `Companion version: ${companionData.identity.companionVersion}`,
-    'Release: Preview candidate — physical phone testing required',
+    `Release: ${companionData.identity.release.diagnosticReport}`,
     `Trip Data version: ${companionData.identity.dataVersion}`,
     `Shared information: ${shared.label}`,
     `Device/browser category: ${deviceCategory()}`,
@@ -216,7 +216,7 @@ export function renderCompanionSupportStatus(options) {
     'home-update-status': updateLabel(derived.update),
     'diagnostic-app-type': 'Companion App',
     'diagnostic-version': companionData.identity.companionVersion,
-    'diagnostic-release': 'Preview candidate · physical phone testing required',
+    'diagnostic-release': companionData.identity.release.diagnostic,
     'diagnostic-display': derived.installed ? 'Installed app' : 'Browser',
     'diagnostic-network': navigator.onLine ? 'Online' : 'Offline',
     'diagnostic-worker': derived.controlled ? 'Controlling this page' : 'Not controlling this page',
