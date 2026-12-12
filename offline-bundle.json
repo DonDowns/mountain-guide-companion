@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "bundle_id": "ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1",
+  "bundle_id": "ddmg-companion-0-6-0-data-3cda95d4e6b1-b1",
   "cache_namespace": "ddmg-companion",
-  "companion_version": "0.6.0-candidate.15",
+  "companion_version": "0.6.0",
   "data_version": "1.0.0",
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "3e8a95b56db8d2e6502f38b8fca8a282786a0f320eac8da740d9bc24bfb2e69c",
+  "bundle_content_sha256": "5f7957872c81223708652185c0cc836a954ea88fbb566a3cc3d62eea56f7968b",
   "generated_at": "2026-08-11T13:37:49Z",
-  "release_status": "candidate",
+  "release_status": "field_release",
   "entry_count": 22,
-  "total_bytes": 1809018,
+  "total_bytes": 1809319,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -20,8 +20,8 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "e0398bdc5db0f0dabbac2230098411c5770aefc250728518c0c7bc4cd49334b5",
-      "bytes": 19525,
+      "sha256": "9a53c7a26d8ac469d5b07bea67e195c53eb345f3bbf18fb5fdd60779582b9e28",
+      "bytes": 19520,
       "role": "application-shell",
       "required": true
     },
@@ -41,8 +41,8 @@
     },
     {
       "path": "js/companion-data.js",
-      "sha256": "cd77dc660cc03e4397a19229474dc9e04f57967adbc862789d940cc46b55204b",
-      "bytes": 17179,
+      "sha256": "2ef919bb6271e44b9aa7adfda9048b6ee8618c283c47b818ea2147a46f7c6528",
+      "bytes": 17575,
       "role": "canonical-runtime-data",
       "required": true
     },
@@ -55,8 +55,8 @@
     },
     {
       "path": "js/companion-help.js",
-      "sha256": "b7016156b69a87c0efbfb812544f862b05163275387dd710f804b0bdff3cce5b",
-      "bytes": 19164,
+      "sha256": "b7d98f4037b4dbd4b0550eb4f3a89ef221f534515d5d08d05d4fcbbc4aa64548",
+      "bytes": 19148,
       "role": "offline-help-and-support",
       "required": true
     },
@@ -69,8 +69,8 @@
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "70c583d5c03222ab0cc7fd97108af9e903ff38136bb430f048334d82efc70a4d",
-      "bytes": 48752,
+      "sha256": "c26fda40972e5ba86fedbc5b6f4602703743af3b1427857053bdfaa26a32ca92",
+      "bytes": 48700,
       "role": "application-ui",
       "required": true
     },
@@ -167,8 +167,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "856ba1f25a00e4d04084ee11055bc7556cdf3f5f06aab04b5fea11727f17f6c8",
-      "bytes": 914,
+      "sha256": "6a8b0d6f4e093475c1286f3a8f955d1ee7e7b8cfb3f20e57060dce8d6ec30b47",
+      "bytes": 892,
       "role": "release-metadata",
       "required": true
     }

@@ -178,7 +178,7 @@ export function buildCompanionDiagnostics(options) {
   return [
     'App: Mountain Guide Companion',
     `Companion version: ${companionData.identity.companionVersion}`,
-    'Release: Preview candidate — physical phone testing required',
+    `Release: ${companionData.identity.release.diagnosticReport}`,
     `Trip Data version: ${companionData.identity.dataVersion}`,
     `Shared information: ${shared.label}`,
     `Device/browser category: ${deviceCategory()}`,
@@ -216,7 +216,7 @@ export function renderCompanionSupportStatus(options) {
     'home-update-status': updateLabel(derived.update),
     'diagnostic-app-type': 'Companion App',
     'diagnostic-version': companionData.identity.companionVersion,
-    'diagnostic-release': 'Preview candidate · physical phone testing required',
+    'diagnostic-release': companionData.identity.release.diagnostic,
     'diagnostic-display': derived.installed ? 'Installed app' : 'Browser',
     'diagnostic-network': navigator.onLine ? 'Online' : 'Offline',
     'diagnostic-worker': derived.controlled ? 'Controlling this page' : 'Not controlling this page',

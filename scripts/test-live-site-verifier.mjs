@@ -13,12 +13,13 @@ import {
   runWithRetries,
   validateRetryConfiguration
 } from './check-live-site.mjs';
+import { committedReleasePresentation } from './release-status.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
 const testUrl = new URL('https://candidate-verifier.invalid/base/');
-const label = 'Test version';
-const notice = 'Physical phone testing is still required. This is not yet a field release.';
+// The verifier expects the wording for the release status committed in this checkout.
+const { badgeLabel: label, notice } = committedReleasePresentation(repoRoot);
 let browser;
 
 before(async () => { browser = await chromium.launch({ headless: true }); });
@@ -1951,7 +1952,7 @@ test('authored-token provenance rejects parser-created elements in every recursi
   }
 
   await t.test('root HTML cannot borrow an implied head element', async () => {
-    const html = '<!doctype html><html><body><img src="ok.svg" alt=""><small id="release-badge">Test version</small><p class="release-note">Physical phone testing is still required. This is not yet a field release.</p></body></html>';
+    const html = `<!doctype html><html><body><img src="ok.svg" alt=""><small id="release-badge">${label}</small><p class="release-note">${notice}</p></body></html>`;
     await rejectsBeforeOkSvg(html, replaceFile(resources, 'index.html', html));
   });
 
@@ -2606,6 +2607,7 @@ test('version, release, URL, manifest, bundle, web manifest, and service-worker 
   const cases = [
     ['candidate version', replaceJson(files, 'release.json', value => { value.companion_version = '0.6.0-candidate.5'; }), /candidate version mismatch/],
     ['release status', replaceJson(files, 'release.json', value => { value.release_status = 'field-release'; }), /release status mismatch/],
+    ['other defined release status', replaceJson(files, 'release.json', value => { value.release_status = value.release_status === 'candidate' ? 'field_release' : 'candidate'; }), /release status mismatch/],
     ['public URL', replaceJson(files, 'release.json', value => { value.pwa_url = 'https://example.test/'; }), /public URL contract mismatch/],
     ['canonical manifest fingerprint', replaceJson(files, 'release.json', value => { value.manifest_sha256 = '0'.repeat(64); }), /canonical manifest fingerprint mismatch/],
     ['release/bundle identity', replaceJson(files, 'release.json', value => { value.bundle_id = 'wrong-bundle'; }), /release\/offline bundle identity mismatch/],
