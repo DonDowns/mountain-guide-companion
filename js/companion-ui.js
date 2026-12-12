@@ -129,9 +129,13 @@ function decisionLabel(dimension) {
   }[dimension] || 'Reassessment';
 }
 
-function setupItem(label, complete, detail = '') {
+function setupItem(label, complete, detail = '', status = complete ? 'Done' : 'Not yet') {
   const mark = element('span', { className: 'status-mark', 'aria-hidden': 'true', text: complete ? '✓' : '○' });
-  const copy = element('span', {}, [element('strong', { text: label }), ...(detail ? [element('small', { text: detail })] : [])]);
+  const copy = element('span', {}, [
+    element('strong', { text: label }),
+    element('small', { className: 'setup-status', text: `Status: ${status}` }),
+    ...(detail ? [element('small', { text: detail })] : [])
+  ]);
   return element('li', { className: complete ? 'complete' : 'pending' }, [mark, copy]);
 }
 
@@ -228,10 +232,7 @@ export function renderSetupPanel(target, options) {
   ]);
 
   if (offlineResult?.checking && !offlineVerified) {
-    setupList.append(element('li', { className: 'pending' }, [
-      element('span', { ariaHidden: 'true', text: '○' }),
-      element('span', { text: 'Checking this phone…' })
-    ]));
+    setupList.append(setupItem('Checking this phone…', false, '', 'Checking'));
   } else if (!offlineVerified) {
     setupList.append(setupItem('Offline resources verified', false));
   } else {
@@ -245,7 +246,7 @@ export function renderSetupPanel(target, options) {
   ));
 
   children.push(setupList);
-  children.push(element('p', { className: 'boundary-note setup-boundary', text: 'Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. This confirms phone/offline preparation only and does not evaluate weather, access, terrain, route conditions, mountain safety, or permission to proceed.' }));
+  children.push(element('p', { className: 'boundary-note setup-boundary', text: 'Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. It is phone preparation only, not a mountain safety check or permission to proceed.' }));
 
   if (offlineResult && !offlineResult.checking && !offlineVerified && offlineResult.attempted) {
     children.push(element('div', { className: 'offline-result', role: 'status' }, [
@@ -318,8 +319,21 @@ export function renderStaticIdentity() {
     element('strong', { text: companionData.identity.releaseStatus === 'candidate' ? 'CANDIDATE · PHYSICAL PHONE TESTING REQUIRED' : 'DRAFT COMPANION' }),
     element('span', { text: `Companion ${companionData.identity.companionVersion} · Trip Data v${companionData.identity.dataVersion}` }),
     element('span', { text: `Based on Mountain Guide ${companionData.identity.sourceRelease} · Verified ${formatDate(companionData.identity.verifiedAt)}` }),
-    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` })
+    element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` }),
+    element('span', { className: 'build-stamp', text: buildStampText(null) })
   );
+}
+
+// The build shown is the offline bundle content hash reported by the service worker that is
+// actually serving this page, so a stale cached copy can never show the new build's identity.
+function buildStampText(release) {
+  if (release) return `Version ${release.companionVersion} · Build ${release.bundleContentSha256.slice(0, 12)}`;
+  return `Version ${companionData.identity.companionVersion} · Build shown once the offline copy is active`;
+}
+
+export function renderBuildStamp(release) {
+  const stamp = document.querySelector('#provenance .build-stamp');
+  if (stamp) stamp.textContent = buildStampText(release);
 }
 
 export function renderArtifacts() {
@@ -717,6 +731,16 @@ export function teardownArtifactDocument() {
   }
 }
 
+function syncAppBackControl(view) {
+  const back = document.querySelector('[data-action="app-back"]');
+  if (back) back.hidden = view === 'home' || view === 'artifact';
+}
+
+export function currentCompanionView() {
+  if (!document.body.classList.contains('companion-open')) return 'home';
+  return document.querySelector('[data-view]:not([hidden])')?.dataset.view || 'home';
+}
+
 export function navigateTo(view) {
   if (view === 'home') {
     navigateHome();
@@ -743,6 +767,7 @@ export function navigateTo(view) {
   for (const brand of document.querySelectorAll('.brand')) {
     brand.removeAttribute('aria-current');
   }
+  syncAppBackControl(view);
   const target = document.querySelector(`[data-view="${view}"]`);
   globalThis.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   target?.focus?.({ preventScroll: true });
@@ -765,6 +790,7 @@ export function navigateHome({ focus = true } = {}) {
       button.removeAttribute('aria-current');
     }
   }
+  syncAppBackControl('home');
   const home = document.querySelector('#companion-home');
   if (home) {
     home.hidden = false;

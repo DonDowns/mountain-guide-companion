@@ -208,6 +208,14 @@ export async function verifyOfflineResources() {
   return sendWorkerMessage(controller, 'VERIFY_OFFLINE_BUNDLE');
 }
 
+// Identity of the release the controlling service worker is actually serving (for the footer build stamp).
+export async function activeOfflineRelease() {
+  const controller = navigator.serviceWorker?.controller || null;
+  if (!controller) return null;
+  const result = await sendWorkerMessage(controller, 'GET_OFFLINE_RELEASE', 5000);
+  return result?.complete === true && /^[0-9a-f]{64}$/.test(result.bundleContentSha256 || '') ? result : null;
+}
+
 export async function repairOfflineCopy() {
   const registration = serviceWorkerRegistration || await navigator.serviceWorker?.ready;
   if (!registration) return { complete: false, error: 'Offline setup is unavailable.' };

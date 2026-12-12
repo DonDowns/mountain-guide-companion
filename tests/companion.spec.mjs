@@ -46,7 +46,7 @@ test('loads canonical identity and friend first-open setup', async ({ page }, te
   await page.goto('/');
   await expect(page.getByText('MOUNTAIN GUIDE COMPANION', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Prepare This Phone', level: 1 })).toBeVisible();
-  await expect(page.getByText('Test version · 0.6.0-candidate.13', { exact: true })).toBeVisible();
+  await expect(page.getByText('Test version · 0.6.0-candidate.15', { exact: true })).toBeVisible();
   await expect(page.getByText(/PHYSICAL PHONE TESTING REQUIRED/)).toBeVisible();
   expect(releaseMetadata.release_status).toBe('candidate');
   await expect(page.locator('#trip-name')).toHaveText(companionData.trip.name);
@@ -167,6 +167,108 @@ test('makes Companion Home returnable and Start Objective cancellable without st
   await expect(page.locator('html')).toHaveAttribute('data-display', 'red');
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('mgc-companion-local-state')))).actualStarts[objective.id]).toBe(recorded);
 });
+
+for (const view of ['timeline', 'route', 'emergency', 'help']) {
+  test(`objective Cancel returns to ${view} without saving or adding Back steps`, async ({ page }) => {
+    await page.goto('/');
+    await openCompanion(page);
+    if (view !== 'timeline') await page.locator(`.primary-nav [data-nav="${view}"]`).click();
+    const change = page.getByRole('button', { name: /Change objective/ });
+    await change.scrollIntoViewIfNeeded();
+    const snapshot = await page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      length: history.length,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }));
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.locator('#objective-selector').getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(() => page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      length: history.length,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }))).toEqual(snapshot);
+    if (view !== 'timeline') {
+      // No temporary entry is left in forward history: Forward stays on the source section.
+      await page.goForward();
+      await page.waitForTimeout(300);
+      await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+      await expect(page.locator('#objective-selector')).toBeHidden();
+      await page.locator('[data-action="app-back"]').click();
+      await expect(page.locator('#timeline-view')).toBeVisible();
+      await expect(page.locator('#objective-selector')).toBeHidden();
+    }
+  });
+}
+
+for (const view of ['route', 'emergency', 'help']) {
+  test(`objective selector opened from ${view}: browser Back, in-app Back and Save keep history coherent`, async ({ page }) => {
+    await page.goto('/');
+    await openCompanion(page);
+    await page.locator(`.primary-nav [data-nav="${view}"]`).click();
+    const change = page.getByRole('button', { name: /Change objective/ });
+    await change.scrollIntoViewIfNeeded();
+    const read = () => page.evaluate(() => ({
+      view: history.state.mgcView,
+      depth: history.state.mgcDepth,
+      length: history.length,
+      scrollY,
+      stored: localStorage.getItem('mgc-companion-local-state')
+    }));
+    const snapshot = await read();
+
+    // Browser Back / edge swipe over the selector returns to the source section, nothing saved, no history change.
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(read).toEqual(snapshot);
+
+    // In-app Back over the selector behaves like Cancel.
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.locator('[data-action="app-back"]').click();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect(change).toBeFocused();
+    await expect.poll(read).toEqual(snapshot);
+
+    // Leaving the selector through the section bar navigates from the source section; Back returns to it.
+    const other = view === 'help' ? 'emergency' : 'help';
+    await change.click();
+    await expect(page.locator('#objective-selector')).toBeVisible();
+    await page.locator(`.primary-nav [data-nav="${other}"]`).click();
+    await expect(page.locator(`[data-view="${other}"]`)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual([other, snapshot.depth + 1]);
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual([view, snapshot.depth]);
+
+    // Save shows Timeline as a real step; Back returns to the source section at its scroll position.
+    await change.click();
+    await page.getByRole('radio', { name: `Choose ${companionData.objectives[1].name}` }).check();
+    await page.locator('#objective-selector').getByRole('button', { name: 'Use objective', exact: true }).click();
+    await expect(page.locator('#timeline-view')).toBeVisible();
+    await expect(page.locator('#objective-selector')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth])).toEqual(['timeline', snapshot.depth + 1]);
+    expect(JSON.parse(await page.evaluate(() => localStorage.getItem('mgc-companion-local-state'))).selectedObjectiveId).toBe(companionData.objectives[1].id);
+    await page.goBack();
+    await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [history.state.mgcView, history.state.mgcDepth, scrollY])).toEqual([view, snapshot.depth, snapshot.scrollY]);
+  });
+}
 
 test('protects existing actual starts with edit Cancel and replace/reset confirmation', async ({ page }) => {
   await page.goto('/');
@@ -457,7 +559,7 @@ test('migrates earlier local state to schema version 4 without inventing a miles
     }));
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Dismiss tour' }).click();
   await openCompanion(page);
   await expect(page.locator('#current-objective-context')).toContainText('Mount Lindsey');
   await expect(page.locator('article[data-milestone="0"]')).toContainText('Marked locally; time was not recorded by the earlier version.');
@@ -662,7 +764,7 @@ test('candidate.12: Phone Setup completion hierarchy and Airplane Mode discovera
       setup: {
         onboarding: { version: 'companion-onboarding-candidate-8-v1', status: 'completed', recordedAt: '2026-08-11T00:00:00.000Z' },
         offlineVerifiedAt: '2026-08-11T01:00:00.000Z',
-        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-13-data-3cda95d4e6b1-b1',
+        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1',
         airplaneModeTestCompletedAt: '2026-08-11T02:00:00.000Z'
       }
     }));
@@ -844,6 +946,101 @@ test('candidate.12: Weather Snapshot card rendering, source attribution, and saf
   // Invariant: no affirmative safety language
   const timelineText = await page.locator('#timeline-view').innerText();
   expect(timelineText).not.toMatch(/safe to proceed|all clear|route is safe|weather permits|approved to continue|safe to climb|good to go/i);
+});
+
+test('audit 2026-12-04: Timeline times and Decision Gates come before the packaged weather placeholder', async ({ page }) => {
+  await page.goto('/');
+  await openCompanion(page);
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  const invariant = page.locator('#weather-invariant');
+  const times = page.locator('#selected-objective .time-grid');
+  const gates = page.locator('#timeline-view .decision-section');
+  const weather = page.locator('#weather-snapshot');
+  await expect(invariant).toHaveText(companionData.invariants.weather);
+  await expect(times).toBeVisible();
+  await expect(gates).toBeVisible();
+  await expect(weather).toBeVisible();
+  const order = await page.evaluate(() => {
+    const q = s => document.querySelector(s);
+    const before = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const inv = q('#weather-invariant');
+    const time = q('#selected-objective .time-grid');
+    const gate = q('#timeline-view .decision-section');
+    const wx = q('#weather-snapshot');
+    const top = el => el.getBoundingClientRect().top;
+    return {
+      dom: before(inv, time) && before(time, gate) && before(gate, wx),
+      visual: top(inv) < top(time) && top(time) < top(gate) && top(gate) < top(wx)
+    };
+  });
+  expect(order).toEqual({ dom: true, visual: true });
+  // The weather card keeps its uncertainty statement and source attribution after the move.
+  await expect(weather.locator('#weather-snapshot-invariant')).toHaveText('Weather is evidence, not permission.');
+  await expect(weather.locator('#weather-snapshot-source')).toContainText(/Mountain Guide v15.3.10/);
+});
+
+test('audit 2026-12-04: Phone Setup boundary note states each limit once in plain words', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.header-setup').click();
+  const note = page.locator('#install-panel .setup-boundary');
+  await expect(note).toBeVisible();
+  const text = (await note.innerText()).trim();
+  // Required safety boundary is kept word for word.
+  expect(text).toContain('Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions.');
+  // Each limit appears once: no repeated "does not evaluate" list.
+  expect(text.match(/does not evaluate/g)).toHaveLength(1);
+  expect(text.match(/weather/g)).toHaveLength(1);
+  // Every limit from the old wording is still stated.
+  for (const limit of ['weather', 'access', 'terrain', 'route conditions', 'phone preparation only', 'mountain safety', 'permission to proceed']) {
+    expect(text).toContain(limit);
+  }
+  expect(text).toBe('Offline Check confirms the required Companion resources are stored on this phone. It does not evaluate weather, access, terrain, or route conditions. It is phone preparation only, not a mountain safety check or permission to proceed.');
+});
+
+test('audit 2026-12-04: every Phone Setup step shows a written status beside its icon', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.header-setup').click();
+  const items = page.locator('#install-panel .setup-checklist li');
+  await expect(items.first()).toBeVisible();
+  const count = await items.count();
+  expect(count).toBeGreaterThanOrEqual(4);
+  for (let i = 0; i < count; i += 1) {
+    const item = items.nth(i);
+    await expect(item.locator('.status-mark')).toHaveAttribute('aria-hidden', 'true');
+    await expect(item.locator('.setup-status')).toBeVisible();
+    await expect(item.locator('.setup-status')).toHaveText(/^Status: (Done|Not yet|Checking)$/);
+    const pending = await item.evaluate(li => li.classList.contains('pending'));
+    if (pending) await expect(item.locator('.setup-status')).toHaveText(/^Status: (Not yet|Checking)$/);
+    else await expect(item.locator('.setup-status')).toHaveText('Status: Done');
+  }
+  // In a plain browser tab the Home Screen step is not done yet, and the offline boundary is still stated.
+  await expect(items.filter({ hasText: 'Running from Home Screen' }).locator('.setup-status')).toHaveText('Status: Not yet');
+  await expect(page.locator('#install-panel .setup-boundary')).toContainText('It does not evaluate weather, access, terrain, or route conditions.');
+});
+
+test('audit 2026-12-04: completed Phone Setup steps read Done', async ({ page }) => {
+  await page.goto('/');
+  await page.addInitScript(() => {
+    globalThis.__COMPANION_TEST_STANDALONE__ = true;
+    localStorage.setItem('mgc-companion-local-state', JSON.stringify({
+      schemaVersion: 4,
+      setup: {
+        onboarding: { version: 'companion-onboarding-candidate-8-v1', status: 'completed', recordedAt: '2026-08-11T00:00:00.000Z' },
+        offlineVerifiedAt: '2026-08-11T01:00:00.000Z',
+        offlineVerifiedBundleId: 'ddmg-companion-0-6-0-candidate-15-data-3cda95d4e6b1-b1',
+        airplaneModeTestCompletedAt: '2026-08-11T02:00:00.000Z'
+      }
+    }));
+  });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+  await expect(page.locator('.header-setup')).toHaveText('Phone Setup ✓');
+  await page.locator('.header-setup').click();
+  const statuses = page.locator('#install-panel .setup-checklist .setup-status');
+  await expect(statuses.first()).toBeVisible();
+  const texts = await statuses.allInnerTexts();
+  expect(texts.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(texts.map(t => t.trim()))).toEqual(new Set(['Status: Done']));
 });
 
 test('candidate.13: Share Companion invokes native Web Share and does not open QR modal', async ({ page }) => {

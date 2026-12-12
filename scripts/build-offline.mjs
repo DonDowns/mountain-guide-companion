@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeTouchIcon } from './build-touch-icon.mjs';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(scriptPath), '..');
@@ -19,6 +20,7 @@ const resourceDefinitions = [
   ['manifest.webmanifest', 'web-app-manifest'],
   ['icons/companion-icon.svg', 'application-icon'],
   ['icons/companion-maskable.svg', 'maskable-application-icon'],
+  ['icons/apple-touch-icon.png', 'apple-touch-icon'],
   ['data/trip-manifest.json', 'canonical-manifest'],
   ['generated/field-guide.pdf', 'field-guide-pdf'],
   ['generated/field-guide-p1.png', 'field-guide-page-image'],
@@ -55,6 +57,8 @@ async function main() {
     readFile(resolve(repoRoot, 'service-worker.template.js'), 'utf8')
   ]);
   assertIdentity(baseRelease, config);
+  // The Home Screen icon is derived from the launcher SVG; re-render it before hashing.
+  await writeTouchIcon(repoRoot);
 
   const coreDefinitions = resourceDefinitions.filter(([path]) => path !== 'release.json');
   const coreResources = await Promise.all(coreDefinitions.map(entryFor));

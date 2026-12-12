@@ -16,7 +16,9 @@ concurrency:
 jobs:
   validate:
     name: Validate repository
-    runs-on: ubuntu-latest
+    # Pinned to Ubuntu 24.04: on ubuntu-latest (now 26.04) the tool-cache CPython has no working ssl
+    # module inside the noble Playwright container, so pip cannot reach PyPI (CI run 46955831880).
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble
@@ -165,7 +167,7 @@ jobs:
         run: npm run test:offline
 
       - name: Verify all generated artifacts reproduce committed bytes
-        run: git diff --exit-code -- generated js/companion-data.js release.json offline-bundle.json service-worker.js
+        run: git diff --exit-code -- generated icons/apple-touch-icon.png js/companion-data.js release.json offline-bundle.json service-worker.js
 
       - name: Determine canonical manifest SHA-256
         run: sha256sum data/trip-manifest.json

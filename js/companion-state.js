@@ -93,7 +93,7 @@ function sanitizeCurrent(raw, defaultObjectiveId) {
         : typeof setup.structuralCheckCompletedAt === 'string' ? setup.structuralCheckCompletedAt.slice(0, 160) : '',
       onboarding: {
         version: typeof onboarding.version === 'string' ? onboarding.version.slice(0, 120) : '',
-        status: ['completed', 'dismissed'].includes(onboarding.status) ? onboarding.status : '',
+        status: ['completed', 'dismissed', 'offered'].includes(onboarding.status) ? onboarding.status : '',
         recordedAt: typeof onboarding.recordedAt === 'string' ? onboarding.recordedAt.slice(0, 160) : ''
       }
     }

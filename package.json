@@ -1,6 +1,6 @@
 {
   "name": "mountain-guide-companion",
-  "version": "0.6.0-candidate.13",
+  "version": "0.6.0-candidate.15",
   "private": true,
   "type": "module",
   "companion_phase": {

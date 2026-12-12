@@ -62,7 +62,7 @@ test('status model keeps setup, packaged data, and update truth separate without
   expect(deriveCompanionStatus({ standalone: true, offlineResult: { complete: true }, workerState: { controlled: false, updateStatus: 'downloading' } })).toMatchObject({ setup: 'incomplete', update: 'downloading' });
 });
 
-test('an earlier tutorial version reappears once and migrates only the onboarding record', async ({ page }) => {
+test('an earlier tutorial version offers the tour card once and migrates only the onboarding record', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('__candidate8EarlierTutorialSeeded')) return;
     sessionStorage.setItem('__candidate8EarlierTutorialSeeded', '1');
@@ -73,12 +73,56 @@ test('an earlier tutorial version reappears once and migrates only the onboardin
     }));
   });
   await page.goto('/');
-  await expect(page.locator('#companion-onboarding')).toBeVisible();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.locator('#companion-tour-card')).toBeVisible();
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('mgc-companion-local-state')));
   expect(stored.statusNote).toBe('preserve me');
-  expect(stored.setup.onboarding).toMatchObject({ version: COMPANION_ONBOARDING_VERSION, status: 'dismissed' });
+  expect(stored.setup.onboarding).toMatchObject({ version: COMPANION_ONBOARDING_VERSION, status: 'offered' });
   await page.reload();
+  await expect(page.locator('#companion-tour-card')).toBeHidden();
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
+});
+
+test('first-visit tour card: X dismisses at once, keeps the view and scroll, and stays dismissed on reopen', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#companion-tour-card');
+  await expect(card).toBeVisible();
+  // Option A: nothing opens by itself and nothing is blocked behind the card.
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
+  await expect(page.locator('.app-header')).toHaveJSProperty('inert', false);
+  const close = page.getByRole('button', { name: 'Dismiss tour' });
+  const box = await close.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  const viewport = page.viewportSize();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+  await page.evaluate(() => globalThis.scrollTo({ top: 40, left: 0, behavior: 'instant' }));
+  const historyBefore = await page.evaluate(() => history.length);
+  const scrollBefore = await page.evaluate(() => Math.round(globalThis.scrollY));
+  await close.click();
+  await expect(card).toBeHidden();
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
+  expect(await page.evaluate(() => history.length)).toBe(historyBefore);
+  expect(await page.evaluate(() => Math.round(globalThis.scrollY))).toBeLessThanOrEqual(scrollBefore);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mgc-companion-local-state')).setup.onboarding)).toMatchObject({
+    version: COMPANION_ONBOARDING_VERSION, status: 'dismissed'
+  });
+  await page.reload();
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(card).toBeHidden();
+  await expect(page.locator('#companion-onboarding')).toBeHidden();
+});
+
+test('an ordinary reopen after a first visit without tapping X does not bring the card back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#companion-tour-card')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue in Browser' }).click();
+  await expect(page.locator('#timeline-view')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#companion-home')).toBeVisible();
+  await expect(page.locator('#companion-tour-card')).toBeHidden();
   await expect(page.locator('#companion-onboarding')).toBeHidden();
 });
 
@@ -120,6 +164,9 @@ test('copy-only report builders keep problem and feature payloads distinct', () 
 test('first use is dismissible, persistent, replayable, focus-contained, and focus-restoring', async ({ page }) => {
   await page.goto('/');
   const overlay = page.locator('#companion-onboarding');
+  await expect(overlay).toBeHidden();
+  await page.getByRole('button', { name: 'Take the Tour' }).click();
+  await expect(page.locator('#companion-tour-card')).toBeHidden();
   await expect(overlay).toBeVisible();
   await expect(page.locator('#companion-onboarding-kicker')).toHaveText('Step 1 of 4');
   await expect(page.locator('.app-header')).toHaveJSProperty('inert', true);
@@ -141,6 +188,7 @@ test('first use is dismissible, persistent, replayable, focus-contained, and foc
 
   await page.reload();
   await expect(overlay).toBeHidden();
+  await expect(page.locator('#companion-tour-card')).toBeHidden();
   await page.getByRole('button', { name: /Help/ }).click();
   const replay = page.getByRole('button', { name: 'Replay Tutorial' });
   await replay.click();
@@ -266,6 +314,15 @@ test('Help and onboarding fit a smaller supported iPhone viewport', async ({ pag
   test.skip(!testInfo.project.name.includes('mobile'), 'mobile-only viewport check');
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/');
+  await expect(page.locator('#companion-tour-card')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  const cardBoxes = await page.locator('#companion-tour-card button:visible').evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect();
+    return { width: box.width, height: box.height, right: box.right };
+  }));
+  expect(cardBoxes.length).toBe(2);
+  expect(cardBoxes.every(box => box.width >= 44 && box.height >= 44 && box.right <= 375)).toBe(true);
+  await page.getByRole('button', { name: 'Take the Tour' }).click();
   await expect(page.locator('#companion-onboarding')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   const boxes = await page.locator('.onboarding-sheet button:visible').evaluateAll(nodes => nodes.map(node => {

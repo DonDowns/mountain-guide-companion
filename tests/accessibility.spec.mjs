@@ -11,6 +11,9 @@ async function audit(page, label) {
 test('meets automated WCAG 2.1 AA checks across core states', async ({ page }) => {
   test.setTimeout(60000);
   await page.goto('/');
+  await expect(page.locator('#companion-tour-card')).toBeVisible();
+  await audit(page, 'first-use tour card');
+  await page.getByRole('button', { name: 'Take the Tour' }).click();
   await expect(page.getByRole('dialog', { name: 'What was shared' })).toBeVisible();
   await audit(page, 'first-use onboarding');
   await page.getByRole('button', { name: 'Skip for now' }).click();

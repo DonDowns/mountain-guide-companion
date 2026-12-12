@@ -871,7 +871,7 @@ async function extractAuthoredDocument(page, source, owner, mimeType, lexicalEvi
     let inertTemplateDepth = 0;
     let inspectedTemplateCount = 0;
     const referenceOccurrences = new Map();
-    const localMetadataRels = new Set(['icon', 'manifest']);
+    const localMetadataRels = new Set(['apple-touch-icon', 'icon', 'manifest']);
     const nonFetchingMetadataRels = new Set([
       'alternate', 'author', 'canonical', 'help', 'license', 'next', 'prev', 'search', 'tag'
     ]);

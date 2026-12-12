@@ -9,6 +9,7 @@
   <script src="./js/red-bootstrap.js"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/companion-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
   <link rel="stylesheet" href="./css/companion.css">
 </head>
 <body>
@@ -16,10 +17,13 @@
   <a class="skip-link app-skip-link" href="#app-main">Skip to operational Companion</a>
 
   <header class="app-header">
-    <a class="brand" href="#companion-home" data-action="home" aria-label="Go to Companion Home">
-      <img src="./icons/companion-icon.svg" alt="" width="38" height="38">
-      <span><strong>Mountain Guide Companion</strong><small id="release-badge">Test version</small></span>
-    </a>
+    <div class="header-lead">
+      <button class="quiet-button app-back" type="button" data-action="app-back" aria-label="Back to the previous Companion view" hidden>‹ Back</button>
+      <a class="brand" href="#companion-home" data-action="home" aria-label="Go to Companion Home">
+        <img src="./icons/companion-icon.svg" alt="" width="38" height="38">
+        <span><strong>Mountain Guide Companion</strong><small id="release-badge">Test version</small></span>
+      </a>
+    </div>
     <div class="header-actions">
       <button class="quiet-button" type="button" data-action="toggle-red" aria-pressed="false">Red Mode · Off</button>
       <button class="quiet-button" type="button" data-action="share-companion">Share Companion</button>
@@ -32,6 +36,14 @@
     <aside class="update-banner" id="companion-update-banner" aria-live="polite" hidden>
       <div><strong>Companion update downloaded</strong><p>Restart to use the atomically verified app and trip-data package.</p></div>
       <button class="secondary-button" type="button" data-action="activate-update">Restart to Use Update</button>
+    </aside>
+    <aside class="tour-card" id="companion-tour-card" aria-labelledby="companion-tour-card-title" hidden>
+      <div class="tour-card-copy">
+        <h2 id="companion-tour-card-title">New here? Take the short tour</h2>
+        <p>Four quick steps show what was shared and how to use it without signal. Skip it anytime; Help can replay it.</p>
+      </div>
+      <button class="secondary-button" type="button" data-action="start-tour">Take the Tour</button>
+      <button class="tour-card-close" type="button" data-action="dismiss-tour-card" aria-label="Dismiss tour">×</button>
     </aside>
     <div class="welcome-copy">
       <p class="eyebrow" id="welcome-eyebrow">MOUNTAIN GUIDE COMPANION</p>
@@ -88,6 +100,16 @@
         <h2 id="timeline-title">Timeline</h2>
         <p class="safety-invariant" id="weather-invariant"></p>
       </div>
+      <div id="objective-selector" class="objective-selector" aria-label="Select current objective"></div>
+      <div id="selected-objective" class="selected-objective"></div>
+      <section class="decision-section" tabindex="-1" aria-labelledby="decision-title">
+        <div class="section-heading compact-heading">
+          <p class="eyebrow">WHAT SHOULD CAUSE US TO REASSESS?</p>
+          <h3 id="decision-title">Decision Gates</h3>
+        </div>
+        <p class="boundary-note">Each prompt is a cue to reassess, not permission to continue.</p>
+        <div id="decision-gates" class="decision-gates"></div>
+      </section>
       <section class="weather-snapshot-card" id="weather-snapshot" aria-labelledby="weather-snapshot-title">
         <div class="weather-snapshot-header">
           <div>
@@ -106,16 +128,6 @@
         <div class="weather-snapshot-actions">
           <button class="secondary-button" type="button" data-action="check-shared-update">Check for Updated Shared Information</button>
         </div>
-      </section>
-      <div id="objective-selector" class="objective-selector" aria-label="Select current objective"></div>
-      <div id="selected-objective" class="selected-objective"></div>
-      <section class="decision-section" tabindex="-1" aria-labelledby="decision-title">
-        <div class="section-heading compact-heading">
-          <p class="eyebrow">WHAT SHOULD CAUSE US TO REASSESS?</p>
-          <h3 id="decision-title">Decision Gates</h3>
-        </div>
-        <p class="boundary-note">Each prompt is a cue to reassess, not permission to continue.</p>
-        <div id="decision-gates" class="decision-gates"></div>
       </section>
       <section class="milestone-section" aria-labelledby="milestone-title">
         <div class="section-heading compact-heading">
