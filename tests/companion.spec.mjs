@@ -456,6 +456,7 @@ test('keeps private fields device-local, shares only the public URL, and clears 
   const payload = await page.evaluate(() => globalThis.__sharedPayload);
   expect(payload.url).toBe(releaseMetadata.pwa_url);
   expect(Object.keys(payload).sort()).toEqual(['text', 'title', 'url']);
+  expect(payload.text).toBe('Open the Mountain Guide Companion record of a completed trip. It is not updated for a later trip.');
   expect(page.url()).not.toContain('?');
   await page.reload();
   await openCompanion(page);

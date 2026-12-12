@@ -7,11 +7,11 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "1d464b8eee0cf04d3bf1b0542020943326561be486739b72b7b17df7b3463bc5",
+  "bundle_content_sha256": "bd37a3a38348592aee86e8b4bd868f931781177c112b7316f9dec46168b91dbe",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "field_release",
   "entry_count": 22,
-  "total_bytes": 1810442,
+  "total_bytes": 1810551,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -41,8 +41,8 @@
     },
     {
       "path": "js/companion-data.js",
-      "sha256": "abac655c7f36d682dc3dad0ce882b77533163870be557b8942ef71f87510b728",
-      "bytes": 19328,
+      "sha256": "c480bceaf71bd5d9c9d45c15bae6c7250859d1a665653e32500bb705e2e8699e",
+      "bytes": 19448,
       "role": "canonical-runtime-data",
       "required": true
     },
@@ -62,8 +62,8 @@
     },
     {
       "path": "js/companion-install.js",
-      "sha256": "3741242e110e784c9dd1adc765d73064e35ff1f704f0beaa77b9706854dad75a",
-      "bytes": 9082,
+      "sha256": "7ccf1becc64824961f49ddbdb475d84abe85018cb88de9da17aec67615dfed12",
+      "bytes": 9029,
       "role": "install-and-offline-control",
       "required": true
     },
@@ -76,8 +76,8 @@
     },
     {
       "path": "js/companion.js",
-      "sha256": "7671bbeb4948a8237e3e80e897fec7d19e0d88f80b36aee78252f325f655f236",
-      "bytes": 39251,
+      "sha256": "451eeb66a8e6dcbd48c4603a221da1efcc186195ff8b179b44183a0e53f45647",
+      "bytes": 39293,
       "role": "application-controller",
       "required": true
     },
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "58071cc1b856edf45249ce7d2ba48a1b2e7d6eef39f0b3efe95afacdd942c090",
+      "sha256": "813f49f036612fabd96d9892709d0d959bfee8ad55b42a93aab90202e9a65a1c",
       "bytes": 892,
       "role": "release-metadata",
       "required": true

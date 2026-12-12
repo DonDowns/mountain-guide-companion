@@ -89,12 +89,13 @@ async function main() {
     if (buildConfig.release_status === 'field_release') {
       // A trip record must not invite anyone to prepare for, or rely on it during, a trip. These phrases belong to
       // the candidate wording only; the page and the hand-written browser source must not carry them.
-      const pageSources = [
-        ['index.html', html],
-        ['js/companion-ui.js', await readFile(resolve(repoRoot, 'js/companion-ui.js'), 'utf8')],
-        ['js/companion-help.js', await readFile(resolve(repoRoot, 'js/companion-help.js'), 'utf8')],
-        ['js/companion.js', await readFile(resolve(repoRoot, 'js/companion.js'), 'utf8')]
-      ];
+      // Every tracked browser script is scanned. Only js/companion-data.js is left out: it is generated, and its
+      // release wording is already compared exactly with scripts/release-status.mjs above.
+      const browserScripts = execFileSync('git', ['ls-files', '-z', '--', 'js'], { cwd: repoRoot, encoding: 'utf8' })
+        .split('\0').filter(path => path.endsWith('.js') && path !== 'js/companion-data.js');
+      if (!browserScripts.includes('js/companion.js')) errors.push('browser script list is incomplete');
+      const pageSources = [['index.html', html], ['manifest.webmanifest', JSON.stringify(webManifest)]];
+      for (const path of browserScripts) pageSources.push([path, await readFile(resolve(repoRoot, path), 'utf8')]);
       for (const [name, source] of pageSources) {
         for (const phrase of ['current trip', 'recommended for trip partners', 'field instrument', 'before departure']) {
           if (source.toLowerCase().includes(phrase)) errors.push(`${name} carries trip-preparation wording (“${phrase}”) in a field release`);

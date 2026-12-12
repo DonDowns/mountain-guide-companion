@@ -422,7 +422,7 @@ async function handleAction(action, button) {
     store.update(state => { state.redDisplay = !state.redDisplay; });
   }
   if (action === 'share' || action === 'share-companion') {
-    const result = await sharePublicCompanion(releaseMetadata.pwa_url, 'Mountain Guide Companion');
+    const result = await sharePublicCompanion(releaseMetadata.pwa_url, 'Mountain Guide Companion', companionData.identity.release.shareText);
     if (result.completed) showToast(result.method === 'share' ? 'Share sheet opened with the public Companion link.' : 'Public Companion link copied.');
   }
   if (action === 'show-qr') {

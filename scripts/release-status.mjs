@@ -28,7 +28,8 @@ const PRESENTATIONS = Object.freeze({
     purposeBody: 'Use it to orient the crew, compare the plan with actual conditions, and reach emergency information quickly.',
     helpShared: 'This is a public, trip-scoped field reference shared by the Mountain Guide owner. It includes the packaged trip plan, decision prompts, communication milestones, emergency information, Field Guide, and Pocket Card.',
     helpOffline: 'Install before departure, run Offline Check while connected, then force-quit and reopen from the Home Screen in Airplane Mode. Open Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card during the test.',
-    tourShared: 'The trip owner controls the published shared facts; your operational entries stay on this phone.'
+    tourShared: 'The trip owner controls the published shared facts; your operational entries stay on this phone.',
+    shareText: 'Open the Mountain Guide Companion for the current trip.'
   }),
   // A field release is kept as the record of the one trip it was built and verified for. Every screen that would
   // otherwise invite someone to prepare for a trip says instead that this is a record and not for another trip.
@@ -51,7 +52,8 @@ const PRESENTATIONS = Object.freeze({
       purposeBody: 'It shows the plan, decision prompts, and emergency information as packaged for that trip. A later trip needs its own verified Companion.',
       helpShared: 'This is the record of a completed trip, kept as the Mountain Guide owner packaged it for that trip: the trip plan, decision prompts, communication milestones, emergency information, Field Guide, and Pocket Card. It is not updated, so do not use it to plan or run another trip.',
       helpOffline: 'This record is not prepared for a departure. To keep it for reference without service, run Offline Check while connected, then force-quit and reopen from the Home Screen in Airplane Mode and open Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card.',
-      tourShared: 'This is now the record of that completed trip. It is not updated for a later trip; your own entries stay on this phone.'
+      tourShared: 'This is now the record of that completed trip. It is not updated for a later trip; your own entries stay on this phone.',
+      shareText: 'Open the Mountain Guide Companion record of a completed trip. It is not updated for a later trip.'
     };
   }
 });

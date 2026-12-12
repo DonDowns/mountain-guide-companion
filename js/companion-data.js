@@ -27,7 +27,8 @@ export const companionData = deepFreeze({
       "purposeBody": "It shows the plan, decision prompts, and emergency information as packaged for that trip. A later trip needs its own verified Companion.",
       "helpShared": "This is the record of a completed trip, kept as the Mountain Guide owner packaged it for that trip: the trip plan, decision prompts, communication milestones, emergency information, Field Guide, and Pocket Card. It is not updated, so do not use it to plan or run another trip.",
       "helpOffline": "This record is not prepared for a departure. To keep it for reference without service, run Offline Check while connected, then force-quit and reopen from the Home Screen in Airplane Mode and open Timeline, Route, Emergency, Help, the Field Guide, and the Pocket Card.",
-      "tourShared": "This is now the record of that completed trip. It is not updated for a later trip; your own entries stay on this phone."
+      "tourShared": "This is now the record of that completed trip. It is not updated for a later trip; your own entries stay on this phone.",
+      "shareText": "Open the Mountain Guide Companion record of a completed trip. It is not updated for a later trip."
     },
     "dataVersion": "1.0.0",
     "sourceRelease": "v15.3.10",
