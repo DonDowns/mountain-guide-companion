@@ -7,11 +7,11 @@
   "source_release": "v15.3.10",
   "source_commit": "fb711292b2642c2296eb76c0cfe2531606029609",
   "trip_manifest_sha256": "3cda95d4e6b1d5d7138dd2ca3320501d9b59076a0f9c9cfb3e67117ed5384758",
-  "bundle_content_sha256": "5f7957872c81223708652185c0cc836a954ea88fbb566a3cc3d62eea56f7968b",
+  "bundle_content_sha256": "1d464b8eee0cf04d3bf1b0542020943326561be486739b72b7b17df7b3463bc5",
   "generated_at": "2026-08-11T13:37:49Z",
   "release_status": "field_release",
   "entry_count": 22,
-  "total_bytes": 1809319,
+  "total_bytes": 1810442,
   "pdf_bytes": 18506,
   "retention": {
     "current_complete": 1,
@@ -20,8 +20,8 @@
   "resources": [
     {
       "path": "index.html",
-      "sha256": "9a53c7a26d8ac469d5b07bea67e195c53eb345f3bbf18fb5fdd60779582b9e28",
-      "bytes": 19520,
+      "sha256": "221495cb9d9cf39bf63da59e43517f22821d703b045613aec1d941f69b589c1e",
+      "bytes": 19500,
       "role": "application-shell",
       "required": true
     },
@@ -41,8 +41,8 @@
     },
     {
       "path": "js/companion-data.js",
-      "sha256": "2ef919bb6271e44b9aa7adfda9048b6ee8618c283c47b818ea2147a46f7c6528",
-      "bytes": 17575,
+      "sha256": "abac655c7f36d682dc3dad0ce882b77533163870be557b8942ef71f87510b728",
+      "bytes": 19328,
       "role": "canonical-runtime-data",
       "required": true
     },
@@ -55,8 +55,8 @@
     },
     {
       "path": "js/companion-help.js",
-      "sha256": "b7d98f4037b4dbd4b0550eb4f3a89ef221f534515d5d08d05d4fcbbc4aa64548",
-      "bytes": 19148,
+      "sha256": "359808447285fa5507386e508705a12b5a98eb36e84a07ba5cafa77efc57028b",
+      "bytes": 18742,
       "role": "offline-help-and-support",
       "required": true
     },
@@ -69,22 +69,22 @@
     },
     {
       "path": "js/companion-ui.js",
-      "sha256": "c26fda40972e5ba86fedbc5b6f4602703743af3b1427857053bdfaa26a32ca92",
-      "bytes": 48700,
+      "sha256": "feb7ecda34bab249d4e1093596a1089cddc9ba292bad702b3109c19d3aa562c2",
+      "bytes": 48492,
       "role": "application-ui",
       "required": true
     },
     {
       "path": "js/companion.js",
-      "sha256": "0ca13574a285598aa8e36c5f120e3f3a5034f049102eede5785c3360904277e2",
-      "bytes": 39245,
+      "sha256": "7671bbeb4948a8237e3e80e897fec7d19e0d88f80b36aee78252f325f655f236",
+      "bytes": 39251,
       "role": "application-controller",
       "required": true
     },
     {
       "path": "manifest.webmanifest",
-      "sha256": "09478c96d3a113d18ca7a597d211735793a67e40ab7936761e487768d102897f",
-      "bytes": 672,
+      "sha256": "28a71d2d2f15f2ca42ce7f0b3f45a03f9bb8172b70e421ef8fba48e3256cef75",
+      "bytes": 670,
       "role": "web-app-manifest",
       "required": true
     },
@@ -167,7 +167,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "6a8b0d6f4e093475c1286f3a8f955d1ee7e7b8cfb3f20e57060dce8d6ec30b47",
+      "sha256": "58071cc1b856edf45249ce7d2ba48a1b2e7d6eef39f0b3efe95afacdd942c090",
       "bytes": 892,
       "role": "release-metadata",
       "required": true

@@ -1,7 +1,7 @@
 {
   "name": "Mountain Guide Companion",
   "short_name": "Companion",
-  "description": "A lightweight crew-facing field reference for the current Mountain Guide trip.",
+  "description": "The record of a completed Mountain Guide trip. Not updated for a later trip.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

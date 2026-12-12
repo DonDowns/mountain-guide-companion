@@ -78,12 +78,33 @@ async function main() {
     if (!versionForm.test(buildConfig.companion_version)) errors.push('Companion version form does not match its release status');
     requireText(html, `<small id="release-badge">${presentation.badgeLabel}</small>`, 'index.html', errors);
     requireText(html, `<p class="release-note">${presentation.notice}</p>`, 'index.html', errors);
+    requireText(html, `<meta name="description" content="${presentation.metaDescription}">`, 'index.html', errors);
+    requireText(html, `<p class="welcome-summary" id="welcome-summary">${presentation.homeSummaryBrowser}</p>`, 'index.html', errors);
+    requireText(html, `<h2 id="purpose-title">${presentation.purposeTitle}</h2>`, 'index.html', errors);
+    requireText(html, `<p>${presentation.purposeBody}</p>`, 'index.html', errors);
+    if (webManifest.description !== presentation.manifestDescription) errors.push('web manifest description does not match the release status');
     if (JSON.stringify(companionData.identity.release) !== JSON.stringify(presentation)) {
       errors.push('generated release-status wording differs from scripts/release-status.mjs');
     }
+    if (buildConfig.release_status === 'field_release') {
+      // A trip record must not invite anyone to prepare for, or rely on it during, a trip. These phrases belong to
+      // the candidate wording only; the page and the hand-written browser source must not carry them.
+      const pageSources = [
+        ['index.html', html],
+        ['js/companion-ui.js', await readFile(resolve(repoRoot, 'js/companion-ui.js'), 'utf8')],
+        ['js/companion-help.js', await readFile(resolve(repoRoot, 'js/companion-help.js'), 'utf8')],
+        ['js/companion.js', await readFile(resolve(repoRoot, 'js/companion.js'), 'utf8')]
+      ];
+      for (const [name, source] of pageSources) {
+        for (const phrase of ['current trip', 'recommended for trip partners', 'field instrument', 'before departure']) {
+          if (source.toLowerCase().includes(phrase)) errors.push(`${name} carries trip-preparation wording (“${phrase}”) in a field release`);
+        }
+      }
+    }
     for (const other of ['candidate', 'field_release'].filter(status => status !== buildConfig.release_status)) {
       const foreign = releasePresentation(other, manifest.trip);
-      if (html.includes(foreign.notice) || html.includes(`>${foreign.badgeLabel}<`)) {
+      if (html.includes(foreign.notice) || html.includes(`>${foreign.badgeLabel}<`) || html.includes(foreign.metaDescription) ||
+          html.includes(foreign.homeSummaryBrowser) || html.includes(foreign.purposeTitle) || html.includes(foreign.purposeBody)) {
         errors.push(`index.html still carries the ${other} disclosure wording`);
       }
     }

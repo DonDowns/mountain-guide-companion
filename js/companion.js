@@ -467,7 +467,7 @@ async function handleAction(action, button) {
   }
   if (action === 'check-shared-update') {
     const result = await checkForCompanionUpdate();
-    if (result.status === 'current') showToast('No newer verified package is downloaded. Recheck changing facts before departure.');
+    if (result.status === 'current') showToast('No newer verified package is downloaded. Recheck changing facts before relying on them.');
     if (result.status === 'offline') showToast('Update check unavailable offline. The last complete package remains available.');
     if (result.status === 'failed') showToast('Update check failed. The last complete package remains available.');
   }

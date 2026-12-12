@@ -47,16 +47,18 @@ test('loads canonical identity and friend first-open setup', async ({ page }, te
   await expect(page.getByText('MOUNTAIN GUIDE COMPANION', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Prepare This Phone', level: 1 })).toBeVisible();
   await expect(page.getByText('Trip record · 0.6.0', { exact: true })).toBeVisible();
-  await expect(page.locator('.release-note')).toHaveText('Field release kept as the record of this trip. Not updated for a later trip.');
+  await expect(page.locator('.release-note')).toHaveText('Record of a completed trip. Do not use it to plan or run another trip.');
   await expect(page.getByText('FIELD RELEASE · TRIP RECORD · AUG 19, 2026 – AUG 25, 2026', { exact: true })).toBeVisible();
   await expect(page.getByText(/PHYSICAL PHONE TESTING REQUIRED|Test version/)).toHaveCount(0);
   expect(releaseMetadata.release_status).toBe('field_release');
   await expect(page.locator('#trip-name')).toHaveText(companionData.trip.name);
-  await expect(page.getByText('RECOMMENDED FOR TRIP PARTNERS', { exact: true })).toBeVisible();
+  await expect(page.getByText('OPTIONAL · TRIP RECORD', { exact: true })).toBeVisible();
+  await expect(page.getByText(/RECOMMENDED FOR TRIP PARTNERS|CURRENT TRIP|field instrument/i)).toHaveCount(0);
+  await expect(page.locator('#purpose-title')).toHaveText('The record of one trip, not a guide for the next');
   await expect(page.getByRole('button', { name: 'Install for Offline Use', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue in Browser', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share Companion', exact: true }).first()).toBeVisible();
-  await expect(page.locator('#welcome-summary')).toContainText(/Recommended for trip partners.*when there is no service/i);
+  await expect(page.locator('#welcome-summary')).toHaveText('This is the record of a completed trip. You can keep it on this phone for reference. Do not use it to plan or run another trip.');
   expect(companionData.identity.manifestSha256).toBe(releaseMetadata.manifest_sha256);
   if (testInfo.project.name === 'webkit-mobile') {
     await expect(page.getByText('Open in Safari.')).toBeVisible();

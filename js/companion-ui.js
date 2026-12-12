@@ -1,5 +1,8 @@
 import { companionData, releaseMetadata } from './companion-data.js';
 
+// Release-status wording, generated from scripts/release-status.mjs.
+const release = companionData.identity.release;
+
 function element(tag, options = {}, children = []) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(options)) {
@@ -148,11 +151,11 @@ export function isMountainGuideReferrer(referrer = document.referrer) {
 }
 
 export function renderCompanionHome(state, standalone, workerState, offlineResult) {
-  document.querySelector('#welcome-eyebrow').textContent = standalone ? 'CURRENT TRIP' : 'MOUNTAIN GUIDE COMPANION';
+  document.querySelector('#welcome-eyebrow').textContent = standalone ? release.homeEyebrowInstalled : 'MOUNTAIN GUIDE COMPANION';
   document.querySelector('#welcome-title').textContent = standalone ? 'Companion Home' : 'Prepare This Phone';
   document.querySelector('#welcome-summary').textContent = standalone
-    ? 'Open the trip companion, verify the offline copy, or use the Field Guide and Pocket Card.'
-    : 'Recommended for trip partners. This keeps the trip plan, emergency information, communication milestones, Field Guide, and Pocket Card available when there is no service.';
+    ? release.homeSummaryInstalled
+    : release.homeSummaryBrowser;
 
   const primary = document.querySelector('#home-primary-action');
   const secondary = document.querySelector('#home-secondary-action');
@@ -199,12 +202,12 @@ export function renderSetupPanel(target, options) {
   }
   target.dataset.renderKey = panelKey;
 
-  const eyebrow = element('p', { className: 'eyebrow', text: standalone ? 'OFFLINE SETUP' : 'RECOMMENDED FOR TRIP PARTNERS' });
+  const eyebrow = element('p', { className: 'eyebrow', text: standalone ? 'OFFLINE SETUP' : release.setupEyebrowBrowser });
   const heading = element('h2', { text: allGatesComplete ? 'This Phone Is Ready for Offline Use ✓' : standalone ? 'Finish Preparing This Phone for Offline Use' : 'Phone Setup for Offline Use' });
   const intro = element('p', {
     text: standalone
       ? 'Run Offline Check, then complete the Airplane Mode test on this phone.'
-      : 'Install for offline use so key trip and emergency information remains available when there is no service.'
+      : release.setupIntroBrowser
   });
   const children = [eyebrow, heading, intro];
 
@@ -310,13 +313,13 @@ export function renderSetupPanel(target, options) {
 
 export function renderStaticIdentity() {
   document.querySelector('#trip-name').textContent = companionData.trip.name;
-  document.querySelector('#release-badge').textContent = `${companionData.identity.release.badgeLabel} · ${companionData.identity.companionVersion}`;
+  document.querySelector('#release-badge').textContent = `${release.badgeLabel} · ${companionData.identity.companionVersion}`;
   document.querySelector('#return-to-mountain-guide').hidden = !isMountainGuideReferrer();
   document.querySelector('#weather-invariant').textContent = companionData.invariants.weather;
   document.querySelector('#jurisdiction-copy').textContent = `${companionData.invariants.jurisdiction} You do not need to choose a county before calling.`;
   const provenance = document.querySelector('#provenance');
   clearAndAppend(provenance,
-    element('strong', { text: companionData.identity.release.banner }),
+    element('strong', { text: release.banner }),
     element('span', { text: `Companion ${companionData.identity.companionVersion} · Trip Data v${companionData.identity.dataVersion}` }),
     element('span', { text: `Based on Mountain Guide ${companionData.identity.sourceRelease} · Verified ${formatDate(companionData.identity.verifiedAt)}` }),
     element('span', { text: `Trip data verified ${formatDate(companionData.identity.verifiedAt)}` }),
