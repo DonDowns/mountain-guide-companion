@@ -67,6 +67,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           path: .upstream/mountain-guide
+          # Mountain Guide is becoming private (owner decision, Dec 15, 2026). The secret is a
+          # read-only token for that one repository; until it exists, the public checkout uses github.token.
+          token: ${{ secrets.MOUNTAIN_GUIDE_READ_TOKEN || github.token }}
 
       - name: Parse JSON, check JavaScript syntax, and enforce phase scope
         run: npm run check:repository
